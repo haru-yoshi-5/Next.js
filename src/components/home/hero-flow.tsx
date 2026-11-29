@@ -42,7 +42,7 @@ const nodes: HeroFlowNode[] = [
  */
 export function HeroFlow() {
   return (
-    <figure className="group rounded-xl border bg-card p-5">
+    <figure className="group/flow rounded-xl border bg-card p-5">
       <figcaption className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <span className="font-mono" translate="no">
           process visualizer
@@ -56,7 +56,7 @@ export function HeroFlow() {
               {/* 強調用の層。不透明度だけを動かし、ずらし時間は --flow-i で渡す */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute -inset-px -z-10 rounded-lg border border-flow bg-flow-muted opacity-0 group-has-[[data-paused]]:[animation-play-state:paused] motion-safe:animate-flow-step"
+                className="pointer-events-none absolute -inset-px -z-10 rounded-lg border border-flow bg-flow-muted opacity-0 group-has-[[data-paused]]/flow:[animation-play-state:paused] motion-safe:animate-flow-step"
                 style={{ "--flow-i": index } as CSSProperties}
               />
               <div className="min-w-0">
