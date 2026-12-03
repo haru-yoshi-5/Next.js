@@ -133,7 +133,8 @@ export function ProcessVisualizer({
     <section
       aria-label="Process Visualizer"
       className={cn(
-        "flex min-w-0 flex-col rounded-xl border bg-card",
+        // ブラウザ側 / サーバー側を横に並べるかは、この枠の幅で決める（コンテナクエリ）
+        "@container flex min-w-0 flex-col rounded-xl border bg-card",
         className,
       )}
     >
@@ -176,7 +177,7 @@ export function ProcessVisualizer({
         </div>
       </header>
 
-      <div className="grid gap-3 border-b p-4 sm:grid-cols-2">
+      <div className="grid gap-3 border-b p-4 @md:grid-cols-2">
         <NodeZone runtime="client" title="ブラウザ側">
           {clientNodes.map(renderNode)}
         </NodeZone>

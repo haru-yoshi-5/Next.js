@@ -1,5 +1,6 @@
 import { FileCode2Icon, FolderIcon } from "lucide-react"
 
+import { lessonSections } from "@/components/learning/lesson-sections"
 import { SectionHeading } from "@/components/learning/section-heading"
 import { RuntimeBadge } from "@/components/visualizer/runtime-badge"
 import { buildFileTree, type FileTreeNode } from "@/lib/file-tree"
@@ -35,11 +36,11 @@ export async function InsideThisPage({ files, features }: InsideThisPageProps) {
   ).length
 
   return (
-    <section aria-labelledby="inside-this-page">
+    <section aria-labelledby={lessonSections.insideThisPage.id}>
       <SectionHeading
-        id="inside-this-page"
+        id={lessonSections.insideThisPage.id}
         eyebrow="INSIDE THIS PAGE"
-        title="このページ自体の作り"
+        title={lessonSections.insideThisPage.title}
         description="今見ている教材ページを構成するファイルと、それぞれが実行される場所です。SERVER / CLIENT のバッジは、各ファイル先頭の実際のディレクティブを読み取って判定しています。"
       />
 

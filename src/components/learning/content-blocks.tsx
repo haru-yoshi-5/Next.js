@@ -19,7 +19,8 @@ function Block({ block }: { block: ContentBlock }) {
   switch (block.type) {
     case "paragraph":
       return (
-        <p className="leading-relaxed text-foreground/90">
+        // 和文の本文は読む幅に収め、行間を広めにとる（1.8）
+        <p className="max-w-read leading-[1.8] text-foreground/90">
           <RichText text={block.text} />
         </p>
       )
@@ -29,7 +30,7 @@ function Block({ block }: { block: ContentBlock }) {
       return (
         <List
           className={cn(
-            "flex flex-col gap-1.5 pl-5 leading-relaxed text-foreground/90 marker:text-muted-foreground",
+            "flex max-w-read flex-col gap-1.5 pl-5 leading-[1.8] text-foreground/90 marker:text-muted-foreground",
             block.ordered ? "list-decimal" : "list-disc",
           )}
         >
@@ -47,7 +48,7 @@ function Block({ block }: { block: ContentBlock }) {
       return (
         <aside
           className={cn(
-            "flex gap-3 rounded-lg border p-4 text-sm",
+            "flex max-w-read gap-3 rounded-lg border p-4 text-sm",
             block.tone === "caution"
               ? "border-client/30 bg-client-muted/60"
               : "border-flow/25 bg-flow-muted/60",
@@ -72,25 +73,28 @@ function Block({ block }: { block: ContentBlock }) {
 
     case "comparison":
       return (
-        <div className="grid gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-2">
-          {block.columns.map((column) => (
-            <div
-              key={column.title}
-              className="flex flex-col gap-3 bg-background p-4"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-medium">{column.title}</p>
-                <RuntimeBadge runtime={column.runtime} />
+        // 比較は本文の幅まで使い、2列にするかは置かれた場所の幅で決める（1列あたり約24rem以上）
+        <div className="@container">
+          <div className="grid gap-px overflow-hidden rounded-lg border bg-border @3xl:grid-cols-2">
+            {block.columns.map((column) => (
+              <div
+                key={column.title}
+                className="flex flex-col gap-3 bg-background p-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-medium">{column.title}</p>
+                  <RuntimeBadge runtime={column.runtime} />
+                </div>
+                <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed marker:text-muted-foreground">
+                  {column.items.map((item) => (
+                    <li key={item}>
+                      <RichText text={item} />
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed marker:text-muted-foreground">
-                {column.items.map((item) => (
-                  <li key={item}>
-                    <RichText text={item} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )
   }

@@ -2,6 +2,7 @@ import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 import Link from "next/link"
 
 import { LessonCardList } from "@/components/learning/lesson-card-list"
+import { lessonSections } from "@/components/learning/lesson-sections"
 import { SectionHeading } from "@/components/learning/section-heading"
 import {
   getAvailableLessons,
@@ -21,8 +22,12 @@ export function RelatedLessons({ slug, related }: RelatedLessonsProps) {
   const { previous, next } = getLessonNeighbors(slug)
 
   return (
-    <section aria-labelledby="related-lessons">
-      <SectionHeading id="related-lessons" eyebrow="RELATED" title="関連教材" />
+    <section aria-labelledby={lessonSections.related.id}>
+      <SectionHeading
+        id={lessonSections.related.id}
+        eyebrow="RELATED"
+        title={lessonSections.related.title}
+      />
       {lessons.length > 0 ? (
         <LessonCardList lessons={lessons} />
       ) : (
