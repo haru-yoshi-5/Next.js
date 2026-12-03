@@ -12,9 +12,10 @@ on:
 permissions:
   contents: read
 
-# 同じ PR・ブランチで新しく動いたら、古い実行は止める
+# PR は、新しいコミットで動いたら古い実行を止める（最新のコミットだけ確かめればよいため）。
+# develop へのプッシュはコミットごとに別のグループにして、どのコミットも最後まで確かめる
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:
