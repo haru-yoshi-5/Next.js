@@ -1,6 +1,13 @@
 "use client"
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import {
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 
 import type { LessonTocItem } from "@/components/learning/lesson-sections"
 import { cn } from "@/lib/utils"
@@ -74,11 +81,25 @@ function TocLink({
   onSelect?: (id: string) => void
   children: string
 }) {
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    // 新しいタブで開くクリックでは、このページは移動しないため強調を変えない
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return
+    }
+    onSelect?.(id)
+  }
+
   return (
     <a
       href={`#${id}`}
       aria-current={active ? "location" : undefined}
-      onClick={onSelect ? () => onSelect(id) : undefined}
+      onClick={onSelect ? handleClick : undefined}
       className={cn(
         // 左の線は項目ごとに引き、読んでいる項目だけ flow 色にする
         "block border-l-2 py-1.5 leading-snug text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
@@ -92,27 +113,34 @@ function TocLink({
 }
 
 function useMediaQuery(query: string) {
-  return useSyncExternalStore(
-    (onChange) => {
+  // 描画のたびに登録し直さないよう、query が変わったときだけ関数を作り直す
+  const subscribe = useCallback(
+    (onChange: () => void) => {
       const list = window.matchMedia(query)
       list.addEventListener("change", onChange)
       return () => list.removeEventListener("change", onChange)
     },
-    () => window.matchMedia(query).matches,
-    // サーバーでは幅が分からないため、計算しない側にしておく
-    () => false,
+    [query],
   )
+  const getSnapshot = useCallback(
+    () => window.matchMedia(query).matches,
+    [query],
+  )
+  // サーバーでは幅が分からないため、計算しない側にしておく
+  return useSyncExternalStore(subscribe, getSnapshot, () => false)
 }
 
 /**
  * 画面の上から4分の1の線を越えた、最後の見出しの id を返す。
  * いちばん下までスクロールしたときは、最後の見出しの id を返す。
- * 目次から選んだ項目は、読む人が自分でスクロールするまでそのまま強調する
+ * 目次から選んだ項目は、飛んだ先の位置からスクロールが動くまでそのまま強調する
  * （最後の方の短いセクションを選ぶと、ページの下端に着いて別の項目になってしまうため）。
+ * スクロールの方法（ホイール・スクロールバー・戻るボタンなど）は問わず、位置が動いたら固定を外す。
  */
 function useActiveSection(ids: string[], enabled: boolean) {
   const [activeId, setActiveId] = useState<string | null>(null)
-  const pinnedRef = useRef<string | null>(null)
+  // y は飛んだ直後のスクロール位置。飛ぶ前（まだ測っていない間）は null
+  const pinnedRef = useRef<{ id: string; y: number | null } | null>(null)
   // 配列は描画のたびに作り直されるため、文字列にして変化を判定する
   const idsKey = ids.join(" ")
 
@@ -121,9 +149,13 @@ function useActiveSection(ids: string[], enabled: boolean) {
     const ids = idsKey.split(" ")
 
     const update = () => {
-      if (pinnedRef.current) {
-        setActiveId(pinnedRef.current)
-        return
+      const pinned = pinnedRef.current
+      if (pinned) {
+        if (pinned.y === null || Math.abs(window.scrollY - pinned.y) < 2) {
+          setActiveId(pinned.id)
+          return
+        }
+        pinnedRef.current = null
       }
       // 後から表示される見出しにも対応するため、毎回探し直す
       const targets = ids
@@ -157,33 +189,26 @@ function useActiveSection(ids: string[], enabled: boolean) {
         update()
       })
     }
-    // ホイール・タッチ・キー操作は読む人自身のスクロールなので、選んだ項目の固定を外す。
-    // 目次のリンクで飛んだときのスクロールでは、これらは起きない
-    const release = () => {
-      if (!pinnedRef.current) return
-      pinnedRef.current = null
-      schedule()
-    }
-
     schedule()
     window.addEventListener("scroll", schedule, { passive: true })
     window.addEventListener("resize", schedule)
-    window.addEventListener("wheel", release, { passive: true })
-    window.addEventListener("touchmove", release, { passive: true })
-    window.addEventListener("keydown", release)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", schedule)
-      window.removeEventListener("wheel", release)
-      window.removeEventListener("touchmove", release)
-      window.removeEventListener("keydown", release)
+      // 目次が見えない幅になったら、選んだ項目の固定も外す
+      pinnedRef.current = null
     }
   }, [idsKey, enabled])
 
   const pin = (id: string) => {
-    pinnedRef.current = id
+    const pinned = { id, y: null as number | null }
+    pinnedRef.current = pinned
     setActiveId(id)
+    // リンクの移動はクリックの処理のあとに起きるため、次の描画で飛んだ先の位置を記録する
+    requestAnimationFrame(() => {
+      if (pinnedRef.current === pinned) pinned.y = window.scrollY
+    })
   }
 
   return [activeId, pin] as const

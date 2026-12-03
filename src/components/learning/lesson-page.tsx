@@ -94,7 +94,8 @@ export function LessonPage({ lesson, demo, short }: LessonPageProps) {
         />
         <RelatedLessons slug={lesson.slug} related={lesson.related} />
       </article>
-      <aside className="hidden xl:block">
+      {/* 名前のない補足領域（aside）が増えないよう、ただの div で包む。目次の名前は nav が持つ */}
+      <div className="hidden xl:block">
         {/* ヘッダー（h-14）の下で止まり、目次が長いときは目次の中だけスクロールする */}
         <nav
           aria-label="このページの内容"
@@ -103,7 +104,7 @@ export function LessonPage({ lesson, demo, short }: LessonPageProps) {
           <p className="mb-3 text-sm font-medium">このページの内容</p>
           <LessonToc items={toc} trackActive />
         </nav>
-      </aside>
+      </div>
     </div>
   )
 }
