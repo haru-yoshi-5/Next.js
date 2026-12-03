@@ -9,7 +9,8 @@ export function Explanation({ sections }: { sections: LessonSection[] }) {
   return (
     <section aria-labelledby={id}>
       <SectionHeading id={id} eyebrow="EXPLANATION" title={title} />
-      <div className="flex max-w-read flex-col gap-10">
+      {/* 文章は ContentBlocks の中で読む幅に収め、比較の表だけは本文の幅まで広げる */}
+      <div className="flex flex-col gap-10">
         {sections.map((section) => (
           <section key={section.id} aria-labelledby={section.id}>
             <h3 id={section.id} className="mb-3 font-semibold">
