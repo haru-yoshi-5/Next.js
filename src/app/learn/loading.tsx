@@ -4,7 +4,7 @@ export default function LearnLoading() {
   return (
     <div
       role="status"
-      className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 lg:px-10"
+      className="mx-auto flex max-w-wide flex-col gap-6 px-4 py-8 lg:px-8 lg:py-10"
     >
       <span className="sr-only">教材を読み込んでいます…</span>
       <div className="h-4 w-40 rounded bg-muted motion-safe:animate-pulse" />

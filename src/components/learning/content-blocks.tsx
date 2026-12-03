@@ -19,7 +19,8 @@ function Block({ block }: { block: ContentBlock }) {
   switch (block.type) {
     case "paragraph":
       return (
-        <p className="leading-relaxed text-foreground/90">
+        // 和文の本文は行間を広めにとる（1.8）
+        <p className="leading-[1.8] text-foreground/90">
           <RichText text={block.text} />
         </p>
       )
@@ -29,7 +30,7 @@ function Block({ block }: { block: ContentBlock }) {
       return (
         <List
           className={cn(
-            "flex flex-col gap-1.5 pl-5 leading-relaxed text-foreground/90 marker:text-muted-foreground",
+            "flex flex-col gap-1.5 pl-5 leading-[1.8] text-foreground/90 marker:text-muted-foreground",
             block.ordered ? "list-decimal" : "list-disc",
           )}
         >

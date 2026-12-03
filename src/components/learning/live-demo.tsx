@@ -1,7 +1,10 @@
 import type { ReactNode } from "react"
 
+import { lessonSections } from "@/components/learning/lesson-sections"
 import { RichText } from "@/components/learning/rich-text"
 import { SectionHeading } from "@/components/learning/section-heading"
+
+const { id, title } = lessonSections.liveDemo
 
 interface LiveDemoProps {
   description: string
@@ -12,11 +15,11 @@ interface LiveDemoProps {
 /** Live Demo セクションの枠。デモ本体（と Process Visualizer）は children で受け取る */
 export function LiveDemo({ description, steps, children }: LiveDemoProps) {
   return (
-    <section aria-labelledby="live-demo">
+    <section aria-labelledby={id}>
       <SectionHeading
-        id="live-demo"
+        id={id}
         eyebrow="LIVE DEMO"
-        title="動かして、裏側を見る"
+        title={title}
         description={description}
       />
       <ol className="mb-5 flex flex-col gap-1 text-sm text-muted-foreground">

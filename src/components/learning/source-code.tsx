@@ -1,5 +1,6 @@
 import { CodeBlock } from "@/components/learning/code-block"
 import { CodeTabs } from "@/components/learning/code-tabs"
+import { lessonSections } from "@/components/learning/lesson-sections"
 import { SectionHeading } from "@/components/learning/section-heading"
 import { getHighlightedSource, resolveRuntime } from "@/lib/source-code"
 import type { LessonFile } from "@/types/lesson-content"
@@ -39,11 +40,11 @@ export async function SourceCode({ files }: { files: LessonFile[] }) {
   })
 
   return (
-    <section aria-labelledby="source-code">
+    <section aria-labelledby={lessonSections.sourceCode.id}>
       <SectionHeading
-        id="source-code"
+        id={lessonSections.sourceCode.id}
         eyebrow="SOURCE CODE"
-        title="このデモを動かしているコード"
+        title={lessonSections.sourceCode.title}
         description="説明用のサンプルではなく、上の Live Demo を実際に動かしているファイルをビルド時に読み込んで表示しています。"
       />
       <CodeTabs items={items} />
