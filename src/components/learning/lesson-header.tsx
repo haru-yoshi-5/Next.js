@@ -47,7 +47,7 @@ export function LessonHeader({ lesson, meta }: LessonHeaderProps) {
             ))}
           </div>
         </div>
-        <p className="max-w-3xl leading-relaxed text-muted-foreground">
+        <p className="max-w-read leading-[1.8] text-muted-foreground">
           <RichText text={lesson.lead} />
         </p>
       </div>

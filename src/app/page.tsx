@@ -40,7 +40,7 @@ export default function HomePage() {
 
   return (
     <main id="main-content" className="flex-1">
-      <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:px-6 lg:py-24">
+      <section className="mx-auto grid max-w-wide grid-cols-1 items-center gap-12 px-4 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:px-8 lg:py-24">
         <div className="flex flex-col gap-6">
           <p className="font-mono text-xs tracking-wider text-muted-foreground">
             INTERACTIVE NEXT.JS LEARNING
@@ -69,7 +69,7 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="how-to-learn" className="border-t bg-muted/30">
-        <div className="mx-auto max-w-6xl px-4 py-14 lg:px-6">
+        <div className="mx-auto max-w-wide px-4 py-14 lg:px-8">
           <h2 id="how-to-learn" className="text-lg font-semibold">
             1つの教材で「読む・触る・見る・確かめる」
           </h2>
@@ -93,7 +93,7 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="lessons" className="border-t">
-        <div className="mx-auto max-w-6xl px-4 py-14 lg:px-6">
+        <div className="mx-auto max-w-wide px-4 py-14 lg:px-8">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
             <h2 id="lessons" className="text-lg font-semibold">
               公開中の教材

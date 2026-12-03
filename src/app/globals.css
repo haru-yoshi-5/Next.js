@@ -54,6 +54,9 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* ページの幅は2種類に揃える（max-w-read / max-w-wide）。全幅はヘッダーの max-w-screen-2xl */
+  --container-read: 38rem; /* 読む幅: 説明文（全角で約38字） */
+  --container-wide: 72rem; /* 広い幅: デモ・コード・一覧 */
 }
 
 :root {
