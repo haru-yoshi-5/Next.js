@@ -102,7 +102,8 @@ function TocLink({
       onClick={onSelect ? handleClick : undefined}
       className={cn(
         // 左の線は項目ごとに引き、読んでいる項目だけ flow 色にする
-        "block border-l-2 py-1.5 leading-snug text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        // フォーカスの枠は内側に描く（目次の overflow-y-auto で外側にはみ出す部分が切れるため）
+        "block border-l-2 py-1.5 leading-snug text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
         nested ? "pl-6" : "pl-3",
         active ? "border-flow font-medium text-foreground" : "border-border",
       )}
