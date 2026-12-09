@@ -8,7 +8,13 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { useTheme } from "next-themes"
-import { type RefObject, useRef, useState, useSyncExternalStore } from "react"
+import {
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 
 import {
   SegmentedField,
@@ -102,6 +108,8 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
   )
   const messageTimer = useRef<number | undefined>(undefined)
   const messageCount = useRef(0)
+  // ページを離れたら、お知らせを消すタイマーも止める
+  useEffect(() => () => window.clearTimeout(messageTimer.current), [])
   const [confirmingReset, setConfirmingReset] = useState(false)
   const resetButton = useRef<HTMLButtonElement>(null)
   const cancelButton = useRef<HTMLButtonElement>(null)
@@ -321,7 +329,8 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
               )
             }}
           />
-          {readCount === 0 ? (
+          {/* 公開中の教材と一致しない古い記録だけが残っていても、消せるようにする */}
+          {settings.readLessons.length === 0 ? (
             <p className="rounded-lg border border-dashed px-4 py-4 text-sm leading-relaxed text-muted-foreground">
               まだ読んだ教材はありません。
               <Link

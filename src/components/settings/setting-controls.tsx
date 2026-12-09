@@ -120,7 +120,7 @@ export function SettingsSection({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-28 border-b py-8 first:pt-0 last:border-b-0 lg:scroll-mt-20"
+      className="scroll-mt-28 border-b py-8 last:border-b-0 first-of-type:pt-0 lg:scroll-mt-20"
     >
       <h2 id={`${id}-title`} className="text-lg font-semibold">
         {title}

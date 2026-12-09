@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono, Noto_Sans_JP } from "next/font/google"
 
+import { SettingsDocumentSync } from "@/components/layout/settings-document-sync"
 import { SiteHeader } from "@/components/layout/site-header"
 import { ThemeProvider } from "@/components/layout/theme-provider"
 import { settingsInitScript } from "@/lib/settings/init-script"
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           利用者の入力や保存された値を埋め込まないため XSS の経路にはならない（lib/settings/init-script.ts）
         */}
         <script dangerouslySetInnerHTML={{ __html: settingsInitScript }} />
+        <SettingsDocumentSync />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

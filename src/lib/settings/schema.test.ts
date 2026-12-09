@@ -4,6 +4,7 @@ import {
   defaultSettings,
   documentAttributes,
   isMotionReduced,
+  MAX_READ_LESSONS,
   parseSettings,
   parseStoredSettings,
 } from "@/lib/settings/schema"
@@ -63,10 +64,13 @@ describe("parseSettings", () => {
     expect(settings.readLessons).toEqual(["app-router", "streaming"])
   })
 
-  it("既読の教材は上限の数までしか残さない", () => {
+  it("既読の教材は上限の数までしか残さず、新しい記録の方を残す", () => {
     const readLessons = Array.from({ length: 500 }, (_, i) => `lesson-${i}`)
+    const parsed = parseSettings({ readLessons }).readLessons
 
-    expect(parseSettings({ readLessons }).readLessons).toHaveLength(200)
+    expect(parsed).toHaveLength(MAX_READ_LESSONS)
+    expect(parsed[0]).toBe("lesson-300")
+    expect(parsed.at(-1)).toBe("lesson-499")
   })
 })
 

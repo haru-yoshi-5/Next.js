@@ -54,7 +54,7 @@ export const playbackIntervalMs: Record<PlaybackSpeed, number> = {
 }
 
 /** 記録する教材の数の上限。壊れた値や想定外に大きな値で保存先を埋めないため */
-const MAX_READ_LESSONS = 200
+export const MAX_READ_LESSONS = 200
 const SLUG_PATTERN = /^[a-z0-9-]{1,64}$/
 
 function pick<T extends string>(
@@ -86,7 +86,8 @@ export function parseSettings(raw: unknown): Settings {
               typeof slug === "string" && SLUG_PATTERN.test(slug),
           ),
         ),
-      ].slice(0, MAX_READ_LESSONS)
+        // 記録は開いた順に並ぶため、上限を超えたら新しい方を残す
+      ].slice(-MAX_READ_LESSONS)
     : defaultSettings.readLessons
 
   return {

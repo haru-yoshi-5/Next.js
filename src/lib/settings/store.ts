@@ -3,6 +3,7 @@ import {
   documentAttributes,
   parseStoredSettings,
   SETTINGS_STORAGE_KEY,
+  MAX_READ_LESSONS,
   type Settings,
 } from "@/lib/settings/schema"
 
@@ -62,11 +63,26 @@ function emit() {
   for (const listener of listeners) listener()
 }
 
-// 別のタブで設定が変わったら、このタブの表示にも反映する
+function isSettingsChange(event: StorageEvent) {
+  // key が null になるのは、別のタブで localStorage.clear() されたとき
+  return event.key === null || event.key === SETTINGS_STORAGE_KEY
+}
+
+// 別のタブで設定が変わったら、このタブの部品（useSettings の利用者）を描き直す
 function handleStorage(event: StorageEvent) {
-  if (event.key !== null && event.key !== SETTINGS_STORAGE_KEY) return
-  applySettingsToDocument(getSettings())
-  emit()
+  if (isSettingsChange(event)) emit()
+}
+
+/**
+ * 別のタブで設定が変わったら、このタブの <html> の data 属性にも反映する。
+ * useSettings を使う部品がないページでも効くよう、root layout の SettingsDocumentSync から1回だけ呼ぶ。
+ */
+export function syncDocumentWithStorage() {
+  const handle = (event: StorageEvent) => {
+    if (isSettingsChange(event)) applySettingsToDocument(getSettings())
+  }
+  window.addEventListener("storage", handle)
+  return () => window.removeEventListener("storage", handle)
 }
 
 export function subscribeSettings(listener: () => void) {
@@ -96,6 +112,8 @@ export function updateSettings(patch: Partial<Settings>) {
   try {
     window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next))
     memorySettings = null
+    // 一度失敗しても、容量が空くなどして保存できるようになったら警告を消す
+    storageWritable = true
   } catch {
     // 保存できなくても、開いている間は設定を効かせる
     memorySettings = next
@@ -109,16 +127,23 @@ export function resetSettings() {
   try {
     window.localStorage.removeItem(SETTINGS_STORAGE_KEY)
     memorySettings = null
+    storageWritable = true
   } catch {
     memorySettings = defaultSettings
+    storageWritable = false
   }
   applySettingsToDocument(defaultSettings)
   emit()
 }
 
-/** 教材を既読として記録する。記録がオフのとき・記録済みのときは何もしない */
+/**
+ * 教材を既読として記録する。記録がオフのとき・記録済みのときは何もしない。
+ * 上限を超えるときは古い記録から削り、いま開いた教材は必ず残す
+ */
 export function markLessonRead(slug: string) {
   const settings = getSettings()
   if (!settings.trackReading || settings.readLessons.includes(slug)) return
-  updateSettings({ readLessons: [...settings.readLessons, slug] })
+  updateSettings({
+    readLessons: [...settings.readLessons, slug].slice(-MAX_READ_LESSONS),
+  })
 }
