@@ -1,6 +1,6 @@
 "use client"
 
-import { LoaderIcon, RotateCcwIcon } from "lucide-react"
+import { LoaderIcon, RotateCcwIcon, StepForwardIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -15,12 +15,10 @@ import {
   type ProcessNodeState,
 } from "@/components/visualizer/process-node"
 import { RuntimeBadge } from "@/components/visualizer/runtime-badge"
-import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
+import { useReducedMotion, useSettings } from "@/hooks/use-settings"
+import { playbackIntervalMs } from "@/lib/settings/schema"
 import { cn } from "@/lib/utils"
 import type { FlowNodeId, FlowTrace } from "@/types/flow"
-
-/** 1ステップを表示してから次へ進むまでの時間 */
-const STEP_INTERVAL_MS = 650
 
 interface ProcessVisualizerProps {
   /** 表示するノード（左から Client → Server の順に並べ替えて表示） */
@@ -44,6 +42,7 @@ interface Playback {
  *
  * ステップの間隔は「人が目で追える速さ」にするための演出で、実際の処理時間は
  * 各ステップ右側の計測値（durationMs）で示す。
+ * 自動で進めるか「次へ」で1手ずつ進めるか、自動のときの速さは設定ページで選べる。
  */
 export function ProcessVisualizer({
   nodes,
@@ -53,7 +52,9 @@ export function ProcessVisualizer({
   selectedNodes,
   onSelectNode,
 }: ProcessVisualizerProps) {
-  const reducedMotion = usePrefersReducedMotion()
+  const reducedMotion = useReducedMotion()
+  const { playback: playbackMode, speed } = useSettings()
+  const stepMode = playbackMode === "step"
   const [playback, setPlayback] = useState<Playback>({
     traceId: null,
     shown: 0,
@@ -69,16 +70,18 @@ export function ProcessVisualizer({
   const isCurrent = trace !== null && playback.traceId === trace.id
   const shown = isCurrent ? Math.min(playback.shown, stepCount) : 0
   const isPlaying = isCurrent && shown < stepCount
+  // 1手ずつ進めるときも、最初の1手は自動で見せ、2手目からは「次へ」を待つ
+  const waitingForNext = stepMode && shown > 0
 
   // 再生はタイマー（外部システム）との同期なので Effect を使う
   useEffect(() => {
-    if (!isPlaying) return
+    if (!isPlaying || waitingForNext) return
     const timer = window.setTimeout(
       () => setPlayback((prev) => ({ ...prev, shown: prev.shown + 1 })),
-      reducedMotion ? 0 : shown === 0 ? 80 : STEP_INTERVAL_MS,
+      reducedMotion ? 0 : shown === 0 ? 80 : playbackIntervalMs[speed],
     )
     return () => window.clearTimeout(timer)
-  }, [isPlaying, shown, reducedMotion])
+  }, [isPlaying, waitingForNext, shown, reducedMotion, speed])
 
   const steps = trace?.steps ?? []
   const activeStep = shown > 0 ? steps[shown - 1] : undefined
@@ -168,12 +171,25 @@ export function ProcessVisualizer({
           <Button
             variant="outline"
             size="sm"
-            disabled={!trace || isPlaying}
+            // 1手ずつ進めるときは、途中でも最初からやり直せるようにする
+            disabled={!trace || (isPlaying && !stepMode)}
             onClick={() => setPlayback((prev) => ({ ...prev, shown: 0 }))}
           >
             <RotateCcwIcon aria-hidden />
-            再生
+            {stepMode ? "最初から" : "再生"}
           </Button>
+          {stepMode ? (
+            <Button
+              size="sm"
+              disabled={!isPlaying || !waitingForNext}
+              onClick={() =>
+                setPlayback((prev) => ({ ...prev, shown: prev.shown + 1 }))
+              }
+            >
+              <StepForwardIcon aria-hidden />
+              次へ
+            </Button>
+          ) : null}
         </div>
       </header>
 

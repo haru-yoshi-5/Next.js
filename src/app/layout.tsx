@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Noto_Sans_JP } from "next/font/google"
 
 import { SiteHeader } from "@/components/layout/site-header"
 import { ThemeProvider } from "@/components/layout/theme-provider"
+import { settingsInitScript } from "@/lib/settings/init-script"
 import { siteConfig } from "@/lib/site"
 import { sharedOpenGraph } from "@/lib/site-metadata"
 
@@ -53,11 +54,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ja"
-      // next-themes が描画前に class を付与するため、html 要素の差分警告を抑制する
+      // next-themes（class）と保存済みの設定（data-motion など）を描画前に付与するため、html 要素の差分警告を抑制する
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${notoSansJp.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        {/*
+          保存済みの設定（動き・コードの文字の大きさ・折り返し）を、最初の描画の前に <html> へ当てる。
+          next/script の beforeInteractive は Next.js の JavaScript を読んでから実行されるため、
+          一瞬だけ初期値で表示されてしまう。そこで next-themes と同じく、HTML の解析中に実行される
+          ふつうの <script> を置く。dangerouslySetInnerHTML を使うが、中身はソースに書いた固定の文字列で、
+          利用者の入力や保存された値を埋め込まないため XSS の経路にはならない（lib/settings/init-script.ts）
+        */}
+        <script dangerouslySetInnerHTML={{ __html: settingsInitScript }} />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

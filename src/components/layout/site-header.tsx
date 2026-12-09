@@ -1,13 +1,13 @@
-import { ScanSearchIcon } from "lucide-react"
+import { ScanSearchIcon, SlidersHorizontalIcon } from "lucide-react"
 import Link from "next/link"
 
 import { MobileNav } from "@/components/layout/mobile-nav"
-import { ThemeToggle } from "@/components/layout/theme-toggle"
+import { buttonVariants } from "@/components/ui/button"
 import { curriculum } from "@/content/curriculum"
 import { siteConfig } from "@/lib/site"
 
 // ヘッダー自体は Server Component。
-// インタラクションが必要な MobileNav / ThemeToggle だけが Client Component になる。
+// インタラクションが必要な MobileNav だけが Client Component になる。
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur supports-backdrop-filter:bg-background/70">
@@ -33,7 +33,15 @@ export function SiteHeader() {
           </Link>
         </nav>
         <div className="ml-auto flex items-center gap-1">
-          <ThemeToggle />
+          {/* テーマ（端末に合わせる / ライト / ダーク）などは設定ページで選ぶ */}
+          <Link
+            href="/settings"
+            aria-label="設定"
+            title="設定"
+            className={buttonVariants({ variant: "ghost", size: "icon" })}
+          >
+            <SlidersHorizontalIcon aria-hidden />
+          </Link>
         </div>
       </div>
     </header>

@@ -75,7 +75,7 @@ export const clientComponentsLesson: LessonContent = {
               items: [
                 "カウンターの state（`counter-demo.tsx`）",
                 "Process Visualizer の再生状態",
-                "Source Code のタブ切り替え・テーマ切り替え",
+                "Source Code のタブ切り替えと、設定ページの選択欄",
               ],
             },
           ],
@@ -161,9 +161,10 @@ export const clientComponentsLesson: LessonContent = {
         description: "このファイル一覧をサーバーで組み立てる",
       },
       {
-        path: "src/components/layout/theme-toggle.tsx",
+        path: "src/components/settings/settings-form.tsx",
         role: "Client Component",
-        description: "テーマ切り替えボタン（onClick を使う）",
+        description:
+          "設定ページの選択欄（onChange と useTheme、localStorage を使う）",
       },
     ],
     features: [

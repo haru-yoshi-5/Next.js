@@ -218,13 +218,13 @@ Visualizer に渡すデータは `FlowTrace` 型で統一しており、`source:
 
 基本はすべて Server Component とし、次のようにブラウザの機能が必要な場所だけを Client Component にしています。
 
-| Client Component                      | 必要な理由                                                           |
-| ------------------------------------- | -------------------------------------------------------------------- |
-| `sidebar-nav.tsx`                     | `usePathname` で現在の教材をハイライト                               |
-| `mobile-nav.tsx` / `theme-toggle.tsx` | 開閉状態・テーマ切り替え（イベント）                                 |
-| `code-tabs.tsx`                       | タブの選択状態（コード自体はサーバーで描画済み）                     |
-| `process-visualizer.tsx`              | 再生位置の state とタイマー                                          |
-| 各教材のデモパネル                    | `useState` / `useActionState` / `router.refresh()` / `<Link>` の操作 |
+| Client Component                       | 必要な理由                                                           |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `sidebar-nav.tsx`                      | `usePathname` で現在の教材をハイライト                               |
+| `mobile-nav.tsx` / `settings-form.tsx` | 開閉状態・設定の選択（イベント、`localStorage`）                     |
+| `code-tabs.tsx`                        | タブの選択状態（コード自体はサーバーで描画済み）                     |
+| `process-visualizer.tsx`               | 再生位置の state とタイマー                                          |
+| 各教材のデモパネル                     | `useState` / `useActionState` / `router.refresh()` / `<Link>` の操作 |
 
 工夫している点:
 
