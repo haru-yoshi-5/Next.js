@@ -431,7 +431,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button
-                    className="bg-destructive text-white hover:bg-destructive/85"
+                    variant="destructive-solid"
                     onClick={() => {
                       resetSettings()
                       setTheme("system")
