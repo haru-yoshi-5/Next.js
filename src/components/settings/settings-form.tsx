@@ -23,14 +23,18 @@ import {
   type Option,
 } from "@/components/settings/setting-controls"
 import { Button } from "@/components/ui/button"
-import { useSettings, useStorageWritable } from "@/hooks/use-settings"
+import { useSettings, useStorageStatus } from "@/hooks/use-settings"
 import type {
   CodeSize,
   MotionPreference,
   PlaybackMode,
   PlaybackSpeed,
 } from "@/lib/settings/schema"
-import { resetSettings, updateSettings } from "@/lib/settings/store"
+import {
+  getStorageStatus,
+  resetSettings,
+  updateSettings,
+} from "@/lib/settings/store"
 import { cn } from "@/lib/utils"
 
 type ThemeChoice = "system" | "light" | "dark"
@@ -95,7 +99,8 @@ interface SettingsFormProps {
  */
 export function SettingsForm({ lessons }: SettingsFormProps) {
   const storedSettings = useSettings()
-  const storageWritable = useStorageWritable()
+  const storageStatus = useStorageStatus()
+  const storageWritable = storageStatus === "ok"
   const { theme, resolvedTheme, setTheme } = useTheme()
   // テーマも保存済みの設定もブラウザでしか分からないため、動き出すまでは選択状態を出さない
   const mounted = useSyncExternalStore(
@@ -116,7 +121,9 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
   const cancelButton = useRef<HTMLButtonElement>(null)
 
   function announce(text: string) {
-    const suffix = storageWritable ? "" : "（このページを開いている間だけ有効）"
+    // 直前の保存が失敗したかを反映するため、描画時の値ではなくその場で読む
+    const suffix =
+      getStorageStatus() === "ok" ? "" : "（このページを開いている間だけ有効）"
     // 同じ文言が続いても、毎回読み上げ直すよう key を変える
     messageCount.current += 1
     setMessage({ id: messageCount.current, text: `${text}${suffix}` })
@@ -133,7 +140,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
       {/* スマホ・タブレット: ヘッダーの下に固定する横並びの項目。PC: 左に固定する目次 */}
       <nav
         aria-label="設定の項目"
-        className="sticky top-14 z-10 -mx-4 mb-6 overflow-x-auto border-b bg-background/95 px-4 backdrop-blur supports-backdrop-filter:bg-background/80 lg:top-24 lg:mx-0 lg:mb-0 lg:self-start lg:border-b-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none"
+        className="sticky top-[calc(3.5rem+1px)] z-10 -mx-4 mb-6 overflow-x-auto border-b bg-background/95 px-4 backdrop-blur supports-backdrop-filter:bg-background/80 lg:top-24 lg:mx-0 lg:mb-0 lg:self-start lg:border-b-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none"
       >
         <ul className="flex gap-1 whitespace-nowrap lg:flex-col lg:gap-0.5 lg:whitespace-normal">
           {sections.map((section) => (
@@ -166,9 +173,11 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
               className="mt-1 size-4 shrink-0 text-client"
             />
           )}
-          {storageWritable
+          {storageStatus === "ok"
             ? "設定はこのブラウザの中にだけ保存されます。ほかの端末やブラウザには引き継がれず、サーバーにも送りません。"
-            : "このブラウザでは設定を保存できません（シークレットウィンドウなど）。変更は、このページを開いている間だけ有効です。"}
+            : storageStatus === "full"
+              ? "ブラウザの保存領域がいっぱいのため、設定を保存できませんでした。変更は、このページを開いている間だけ有効です。"
+              : "このブラウザでは設定を保存できません（シークレットウィンドウなど）。変更は、このページを開いている間だけ有効です。"}
         </p>
 
         <SettingsSection

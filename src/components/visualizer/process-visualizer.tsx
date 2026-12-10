@@ -1,7 +1,7 @@
 "use client"
 
 import { LoaderIcon, RotateCcwIcon, StepForwardIcon } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { flowNodes } from "@/components/visualizer/flow-nodes"
@@ -59,6 +59,7 @@ export function ProcessVisualizer({
     traceId: null,
     shown: 0,
   })
+  const restartButton = useRef<HTMLButtonElement>(null)
 
   // 新しい操作（trace.id の変化）を検知したら、レンダー中に再生位置をリセットする。
   // Effect で同期するより再レンダーが1回少なく、古い状態が一瞬表示されることもない。
@@ -169,6 +170,7 @@ export function ProcessVisualizer({
             </span>
           ) : null}
           <Button
+            ref={restartButton}
             variant="outline"
             size="sm"
             // 1手ずつ進めるときは、途中でも最初からやり直せるようにする
@@ -182,9 +184,19 @@ export function ProcessVisualizer({
             <Button
               size="sm"
               disabled={!isPlaying || !waitingForNext}
-              onClick={() =>
+              onClick={(event) => {
+                // 最後の手で「次へ」は押せなくなるため、キーボードで操作していた人の
+                // フォーカスが失われないよう「最初から」へ移す
+                if (
+                  shown + 1 >= stepCount &&
+                  document.activeElement === event.currentTarget
+                ) {
+                  window.requestAnimationFrame(() =>
+                    restartButton.current?.focus(),
+                  )
+                }
                 setPlayback((prev) => ({ ...prev, shown: prev.shown + 1 }))
-              }
+              }}
             >
               <StepForwardIcon aria-hidden />
               次へ

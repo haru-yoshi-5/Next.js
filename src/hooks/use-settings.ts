@@ -5,7 +5,7 @@ import { isMotionReduced } from "@/lib/settings/schema"
 import {
   getServerSettings,
   getSettings,
-  isStorageWritable,
+  getStorageStatus,
   subscribeSettings,
 } from "@/lib/settings/store"
 
@@ -17,9 +17,13 @@ export function useSettings() {
   return useSyncExternalStore(subscribeSettings, getSettings, getServerSettings)
 }
 
-/** 設定を保存できる環境か。サーバーでは保存できるとみなす */
-export function useStorageWritable() {
-  return useSyncExternalStore(subscribeSettings, isStorageWritable, () => true)
+/** 設定を保存できるか。サーバーでは保存できるとみなす */
+export function useStorageStatus() {
+  return useSyncExternalStore(
+    subscribeSettings,
+    getStorageStatus,
+    () => "ok" as const,
+  )
 }
 
 /** 設定ページの「動き」と OS の設定から、動きを減らすかを返す */

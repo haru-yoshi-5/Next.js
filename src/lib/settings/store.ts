@@ -14,13 +14,25 @@ import {
 
 const listeners = new Set<() => void>()
 
-/** 前回読んだ文字列と、その変換結果。同じ文字列なら同じオブジェクトを返す（再レンダーを防ぐ） */
+/**
+ * 前回読んだ文字列と、その変換結果。同じ文字列なら同じオブジェクトを返す（再レンダーを防ぐ）。
+ * localStorage は、保存したときと別のタブから変更が届いたときだけ読み直す（描画のたびには読まない）
+ */
 let cachedText: string | null | undefined
 let cachedSettings: Settings = defaultSettings
+let stale = true
 
 /** localStorage に書けなかったときだけ使う、ページを開いている間だけの設定 */
 let memorySettings: Settings | null = null
-let storageWritable: boolean | undefined
+
+/**
+ * 設定を保存できるか。
+ * - ok: 保存できる（まだ保存していないときも、読めるなら保存できるとみなす）
+ * - unavailable: localStorage を使えない（シークレットウィンドウや、サイトデータのブロックなど）
+ * - full: 保存領域がいっぱいで書けなかった
+ */
+export type StorageStatus = "ok" | "unavailable" | "full"
+let storageStatus: StorageStatus | undefined
 
 function readStoredText() {
   try {
@@ -32,10 +44,13 @@ function readStoredText() {
 
 export function getSettings(): Settings {
   if (memorySettings) return memorySettings
-  const text = readStoredText()
-  if (text !== cachedText) {
-    cachedText = text
-    cachedSettings = parseStoredSettings(text)
+  if (stale) {
+    stale = false
+    const text = readStoredText()
+    if (text !== cachedText) {
+      cachedText = text
+      cachedSettings = parseStoredSettings(text)
+    }
   }
   return cachedSettings
 }
@@ -44,19 +59,30 @@ export function getServerSettings(): Settings {
   return defaultSettings
 }
 
-/** シークレットウィンドウなどで、設定を保存できない環境かを調べる（1回だけ） */
-export function isStorageWritable(): boolean {
-  if (storageWritable === undefined) {
+/**
+ * 設定を保存できるかを返す。描画中に呼ばれるため、ここでは書き込みを試さない
+ * （試しに書くと、ほかのタブに storage イベントが届いてしまう）。
+ * 書けるかどうかは、実際に保存したときの結果で更新する
+ */
+export function getStorageStatus(): StorageStatus {
+  if (storageStatus === undefined) {
     try {
-      const probeKey = `${SETTINGS_STORAGE_KEY}:probe`
-      window.localStorage.setItem(probeKey, "1")
-      window.localStorage.removeItem(probeKey)
-      storageWritable = true
+      // 使えない環境では、localStorage に触れただけで例外になる
+      window.localStorage.getItem(SETTINGS_STORAGE_KEY)
+      storageStatus = "ok"
     } catch {
-      storageWritable = false
+      storageStatus = "unavailable"
     }
   }
-  return storageWritable
+  return storageStatus
+}
+
+function failureStatus(error: unknown): StorageStatus {
+  const quotaExceeded =
+    error instanceof DOMException &&
+    (error.name === "QuotaExceededError" ||
+      error.name === "NS_ERROR_DOM_QUOTA_REACHED")
+  return quotaExceeded ? "full" : "unavailable"
 }
 
 function emit() {
@@ -66,8 +92,11 @@ function emit() {
 function isSettingsChange(event: StorageEvent) {
   // key が null になるのは、別のタブで localStorage.clear() されたとき
   const changed = event.key === null || event.key === SETTINGS_STORAGE_KEY
-  // 別のタブで保存できた値を正とし、このタブで保存に失敗したときの一時的な設定は捨てる
-  if (changed) memorySettings = null
+  if (changed) {
+    // 別のタブで保存できた値を正とし、このタブで保存に失敗したときの一時的な設定は捨てる
+    memorySettings = null
+    stale = true
+  }
   return changed
 }
 
@@ -115,12 +144,13 @@ export function updateSettings(patch: Partial<Settings>) {
   try {
     window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next))
     memorySettings = null
+    stale = true
     // 一度失敗しても、容量が空くなどして保存できるようになったら警告を消す
-    storageWritable = true
-  } catch {
+    storageStatus = "ok"
+  } catch (error) {
     // 保存できなくても、開いている間は設定を効かせる
     memorySettings = next
-    storageWritable = false
+    storageStatus = failureStatus(error)
   }
   applySettingsToDocument(next)
   emit()
@@ -130,10 +160,11 @@ export function resetSettings() {
   try {
     window.localStorage.removeItem(SETTINGS_STORAGE_KEY)
     memorySettings = null
-    storageWritable = true
-  } catch {
+    stale = true
+    storageStatus = "ok"
+  } catch (error) {
     memorySettings = defaultSettings
-    storageWritable = false
+    storageStatus = failureStatus(error)
   }
   applySettingsToDocument(defaultSettings)
   emit()
