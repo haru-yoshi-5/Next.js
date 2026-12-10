@@ -96,6 +96,8 @@ function isSettingsChange(event: StorageEvent) {
     // 別のタブで保存できた値を正とし、このタブで保存に失敗したときの一時的な設定は捨てる
     memorySettings = null
     stale = true
+    // 別のタブで保存できたなら、このタブの「保存できない」の判定もやり直す
+    storageStatus = undefined
   }
   return changed
 }

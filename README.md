@@ -223,6 +223,8 @@ Visualizer に渡すデータは `FlowTrace` 型で統一しており、`source:
 | `sidebar-nav.tsx`                      | `usePathname` で現在の教材をハイライト                               |
 | `mobile-nav.tsx` / `settings-form.tsx` | 開閉状態・設定の選択（イベント、`localStorage`）                     |
 | `code-tabs.tsx`                        | タブの選択状態（コード自体はサーバーで描画済み）                     |
+| `lesson-read-tracker.tsx`              | 教材を開いた記録と「読んだ」の印（`useEffect`、`localStorage`）      |
+| `settings-document-sync.tsx`           | 別のタブで変えた設定を反映（`storage` イベント）                     |
 | `process-visualizer.tsx`               | 再生位置の state とタイマー                                          |
 | 各教材のデモパネル                     | `useState` / `useActionState` / `router.refresh()` / `<Link>` の操作 |
 

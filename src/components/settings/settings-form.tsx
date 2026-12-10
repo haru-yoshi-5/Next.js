@@ -409,9 +409,20 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
             {confirmingReset ? (
               <div
                 id="reset-confirm"
+                role="group"
+                aria-labelledby="reset-confirm-question"
                 className="mt-4 rounded-lg bg-destructive/10 p-3"
+                // Esc キーでも「やめる」と同じく閉じる
+                onKeyDown={(event) => {
+                  if (event.key !== "Escape") return
+                  event.preventDefault()
+                  setConfirmingReset(false)
+                  focusAfterRender(resetButton)
+                }}
               >
-                <p className="mb-3 text-sm">本当にすべて初期値に戻しますか？</p>
+                <p id="reset-confirm-question" className="mb-3 text-sm">
+                  本当にすべて初期値に戻しますか？
+                </p>
                 <div className="flex flex-wrap gap-2">
                   <Button
                     className="bg-destructive text-white hover:bg-destructive/85"
@@ -561,7 +572,12 @@ function CodePreview() {
       <figcaption className="border-b bg-muted/40 px-4 py-2 font-mono text-xs text-muted-foreground">
         見本: app/learn/server-actions/actions.ts
       </figcaption>
-      <pre className="overflow-x-auto bg-code px-4 py-3 font-mono text-(length:--code-font-size) leading-[1.875] code-wrap:wrap-anywhere code-wrap:whitespace-pre-wrap">
+      <pre
+        // 折り返さないときは横にスクロールするため、Source Code 欄と同じくキーボードで操作できるようにする
+        tabIndex={0}
+        aria-label="ソースコードの見本"
+        className="overflow-x-auto bg-code px-4 py-3 font-mono text-(length:--code-font-size) leading-[1.875] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset code-wrap:wrap-anywhere code-wrap:whitespace-pre-wrap"
+      >
         <code>{`"use server"
 
 export async function addTodo(formData: FormData) {
