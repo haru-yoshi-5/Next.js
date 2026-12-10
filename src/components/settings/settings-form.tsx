@@ -258,7 +258,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
               updateSettings({ motion: value })
               announce("動きの設定を保存しました")
             }}
-            hint="「端末に合わせる」では、OS の「視差効果を減らす」などの設定に従います。"
+            hint="「端末に合わせる」では、OS の「視差効果を減らす」などの設定に従います。動きを減らして止まった図解ショートは、再生ボタンで再開します。"
           />
         </SettingsSection>
 
@@ -351,14 +351,20 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
           ) : /* 公開中の教材と一致しない古い記録だけが残っていても、消せるようにする */
           settings.readLessons.length === 0 ? (
             <p className="rounded-lg border border-dashed px-4 py-4 text-sm leading-relaxed text-muted-foreground">
-              まだ読んだ教材はありません。
-              <Link
-                href="/learn"
-                className="text-foreground underline underline-offset-4 hover:text-flow"
-              >
-                教材一覧
-              </Link>
-              から教材を開くと、ここに進み具合が表示されます。
+              {settings.trackReading ? (
+                <>
+                  まだ読んだ教材はありません。
+                  <Link
+                    href="/learn"
+                    className="text-foreground underline underline-offset-4 hover:text-flow"
+                  >
+                    教材一覧
+                  </Link>
+                  から教材を開くと、ここに進み具合が表示されます。
+                </>
+              ) : (
+                "記録はオフです。オンにすると、開いた教材がここに表示されます。"
+              )}
             </p>
           ) : (
             <div className="flex flex-col gap-3">

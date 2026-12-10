@@ -72,7 +72,11 @@ export function ProcessVisualizer({
   const shown = isCurrent ? Math.min(playback.shown, stepCount) : 0
   const isPlaying = isCurrent && shown < stepCount
   // 1手ずつ進めるときも、最初の1手は自動で見せ、2手目からは「次へ」を待つ
-  const waitingForNext = stepMode && shown > 0
+  // 「次へ」を待つのは、まだ見ていない手が残っているときだけ
+  const waitingForNext = stepMode && shown > 0 && isPlaying
+  // ストリーミングで、届いた手を見終えて次のチャンクを待っている（処理はまだ続いている）
+  const waitingForChunk =
+    stepMode && shown > 0 && !isPlaying && trace?.live === true
 
   // 再生はタイマー（外部システム）との同期なので Effect を使う
   useEffect(() => {
@@ -184,12 +188,17 @@ export function ProcessVisualizer({
           {stepMode ? (
             <Button
               size="sm"
-              disabled={!isPlaying || !waitingForNext}
+              // 次のチャンクを待つ間は、フォーカスを失わないよう disabled にせず押せないことだけ伝える
+              disabled={!waitingForNext && !waitingForChunk}
+              aria-disabled={waitingForChunk || undefined}
+              className={waitingForChunk ? "opacity-50" : undefined}
               onClick={(event) => {
                 // 最後の手で「次へ」は押せなくなるため、キーボードで操作していた人の
                 // フォーカスが失われないよう「最初から」へ移す
+                if (!waitingForNext) return
                 if (
                   shown + 1 >= stepCount &&
+                  !trace?.live &&
                   document.activeElement === event.currentTarget
                 ) {
                   window.requestAnimationFrame(() =>

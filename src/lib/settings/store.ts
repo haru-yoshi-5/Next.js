@@ -115,8 +115,22 @@ export function syncDocumentWithStorage() {
   const handle = (event: StorageEvent) => {
     if (isSettingsChange(event)) applySettingsToDocument(getSettings())
   }
+  // 「戻る」でキャッシュ（bfcache）から復元されたページは、離れていた間の storage イベントを
+  // 受け取っていないため、読み直して表示と部品を最新にする
+  const handlePageShow = (event: PageTransitionEvent) => {
+    if (!event.persisted) return
+    memorySettings = null
+    stale = true
+    storageStatus = undefined
+    applySettingsToDocument(getSettings())
+    emit()
+  }
   window.addEventListener("storage", handle)
-  return () => window.removeEventListener("storage", handle)
+  window.addEventListener("pageshow", handlePageShow)
+  return () => {
+    window.removeEventListener("storage", handle)
+    window.removeEventListener("pageshow", handlePageShow)
+  }
 }
 
 export function subscribeSettings(listener: () => void) {
@@ -141,8 +155,17 @@ export function applySettingsToDocument(settings: Settings) {
   }
 }
 
+/**
+ * 保存の直前は必ず localStorage を読み直す。storage イベントを受け取れなかったタブ
+ * （「戻る」でキャッシュから復元したページなど）が、古い値で別のタブの変更を上書きしないため
+ */
+function readLatestSettings() {
+  stale = true
+  return getSettings()
+}
+
 export function updateSettings(patch: Partial<Settings>) {
-  const next = { ...getSettings(), ...patch }
+  const next = { ...readLatestSettings(), ...patch }
   try {
     window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next))
     memorySettings = null
@@ -177,7 +200,7 @@ export function resetSettings() {
  * 上限を超えるときは古い記録から削り、いま開いた教材は必ず残す
  */
 export function markLessonRead(slug: string) {
-  const settings = getSettings()
+  const settings = readLatestSettings()
   if (!settings.trackReading || settings.readLessons.includes(slug)) return
   updateSettings({
     readLessons: [...settings.readLessons, slug].slice(-MAX_READ_LESSONS),
