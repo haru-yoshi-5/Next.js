@@ -126,7 +126,8 @@ export function ProcessVisualizer({
         id={id}
         state={nodeState(id)}
         current={id === currentNode}
-        finished={isComplete}
+        // 「次へ」を待っている間も、その手の処理は終わっている
+        finished={isComplete || waitingForNext}
         selected={selectedNodes?.includes(id)}
         onSelect={onSelectNode ? () => onSelectNode(id) : undefined}
       />

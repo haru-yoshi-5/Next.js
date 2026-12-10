@@ -120,10 +120,16 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
   const resetButton = useRef<HTMLButtonElement>(null)
   const cancelButton = useRef<HTMLButtonElement>(null)
 
-  function announce(text: string) {
+  /**
+   * 保存したことを知らせる。テーマは next-themes が別のキーに保存するため、
+   * この設定の保存状態は当てはまらない（withStorageNote: false で注記を付けない）
+   */
+  function announce(text: string, withStorageNote = true) {
     // 直前の保存が失敗したかを反映するため、描画時の値ではなくその場で読む
     const suffix =
-      getStorageStatus() === "ok" ? "" : "（このページを開いている間だけ有効）"
+      !withStorageNote || getStorageStatus() === "ok"
+        ? ""
+        : "（このページを開いている間だけ有効）"
     // 同じ文言が続いても、毎回読み上げ直すよう key を変える
     messageCount.current += 1
     setMessage({ id: messageCount.current, text: `${text}${suffix}` })
@@ -197,7 +203,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
                     checked={mounted && theme === option.value}
                     onChange={() => {
                       setTheme(option.value)
-                      announce(`テーマを「${option.label}」にしました`)
+                      announce(`テーマを「${option.label}」にしました`, false)
                     }}
                     className="peer absolute inset-0 cursor-pointer opacity-0"
                   />
@@ -394,16 +400,18 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
           description="このページの設定と学習の記録を、すべて最初の状態に戻します。"
         >
           <div className="rounded-xl border border-destructive/30 p-4">
-            <h3 className="text-sm font-medium">すべての設定と記録を消す</h3>
+            <h3 className="text-sm font-medium">
+              すべての設定と記録をリセットする
+            </h3>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              テーマ、動き、再生、ソースコードの設定と、読んだ教材の記録が消えます。元に戻せません。
+              テーマ、動き、再生、ソースコードの設定は初期値に戻り、読んだ教材の記録は消えます。元に戻せません。
             </p>
             {confirmingReset ? (
               <div
                 id="reset-confirm"
                 className="mt-4 rounded-lg bg-destructive/10 p-3"
               >
-                <p className="mb-3 text-sm">本当にすべて消しますか？</p>
+                <p className="mb-3 text-sm">本当にすべて初期値に戻しますか？</p>
                 <div className="flex flex-wrap gap-2">
                   <Button
                     className="bg-destructive text-white hover:bg-destructive/85"
@@ -415,7 +423,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
                       focusAfterRender(resetButton)
                     }}
                   >
-                    消して初期値に戻す
+                    初期値に戻す
                   </Button>
                   <Button
                     ref={cancelButton}
@@ -435,7 +443,8 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
               variant="destructive"
               className={cn("mt-4", confirmingReset && "hidden")}
               aria-expanded={confirmingReset}
-              aria-controls="reset-confirm"
+              // 確認欄は開いている間だけ描画するため、そのときだけ関連付ける
+              aria-controls={confirmingReset ? "reset-confirm" : undefined}
               onClick={() => {
                 setConfirmingReset(true)
                 // 誤って消さないよう、フォーカスは安全な「やめる」に移す
