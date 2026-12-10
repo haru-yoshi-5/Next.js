@@ -61,7 +61,8 @@ interface SwitchFieldProps {
   id: string
   label: string
   description: string
-  checked: boolean
+  /** ハイドレーション前など、まだ値が分からないときは undefined（オフの見た目にする） */
+  checked: boolean | undefined
   onChange: (checked: boolean) => void
 }
 
@@ -86,7 +87,7 @@ export function SwitchField({
           id={id}
           type="checkbox"
           role="switch"
-          checked={checked}
+          checked={checked ?? false}
           onChange={(event) => onChange(event.target.checked)}
           className="peer absolute inset-0 z-10 cursor-pointer opacity-0"
         />

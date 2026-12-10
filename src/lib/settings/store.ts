@@ -65,7 +65,10 @@ function emit() {
 
 function isSettingsChange(event: StorageEvent) {
   // key が null になるのは、別のタブで localStorage.clear() されたとき
-  return event.key === null || event.key === SETTINGS_STORAGE_KEY
+  const changed = event.key === null || event.key === SETTINGS_STORAGE_KEY
+  // 別のタブで保存できた値を正とし、このタブで保存に失敗したときの一時的な設定は捨てる
+  if (changed) memorySettings = null
+  return changed
 }
 
 // 別のタブで設定が変わったら、このタブの部品（useSettings の利用者）を描き直す

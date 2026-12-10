@@ -90,19 +90,20 @@ interface SettingsFormProps {
 
 /**
  * 設定ページの本体。設定はこのブラウザの localStorage にだけ保存する。
- * プリレンダーされた HTML では初期値（テーマはどれも未選択）を表示し、
+ * プリレンダーされた HTML ではどの選択肢も選ばず、記録も出さない。
  * ブラウザで動き出したら保存済みの値に切り替わる。
  */
 export function SettingsForm({ lessons }: SettingsFormProps) {
-  const settings = useSettings()
+  const storedSettings = useSettings()
   const storageWritable = useStorageWritable()
   const { theme, resolvedTheme, setTheme } = useTheme()
-  // next-themes の theme はブラウザでしか分からないため、動き出すまでは選択状態を出さない
+  // テーマも保存済みの設定もブラウザでしか分からないため、動き出すまでは選択状態を出さない
   const mounted = useSyncExternalStore(
     subscribeNothing,
     () => true,
     () => false,
   )
+  const settings = mounted ? storedSettings : undefined
   const [message, setMessage] = useState<{ id: number; text: string } | null>(
     null,
   )
@@ -124,7 +125,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
   }
 
   const readCount = lessons.filter((lesson) =>
-    settings.readLessons.includes(lesson.slug),
+    storedSettings.readLessons.includes(lesson.slug),
   ).length
 
   return (
@@ -237,7 +238,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
             legend="アニメーション"
             name="motion"
             options={motionOptions}
-            value={settings.motion}
+            value={settings?.motion}
             onChange={(value) => {
               updateSettings({ motion: value })
               announce("動きの設定を保存しました")
@@ -255,7 +256,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
             legend="再生のしかた"
             name="playback"
             options={playbackOptions}
-            value={settings.playback}
+            value={settings?.playback}
             onChange={(value) => {
               updateSettings({ playback: value })
               announce("再生のしかたを保存しました")
@@ -266,14 +267,14 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
             legend="自動再生の速さ"
             name="speed"
             options={speedOptions}
-            value={settings.speed}
-            disabled={settings.playback !== "auto"}
+            value={settings?.speed}
+            disabled={settings !== undefined && settings.playback !== "auto"}
             onChange={(value) => {
               updateSettings({ speed: value })
               announce("自動再生の速さを保存しました")
             }}
             hint={
-              settings.playback === "auto"
+              settings?.playback !== "step"
                 ? "画面の動きを目で追いやすい速さを選びます。表示される処理時間は実測値のままです。"
                 : "「自動で再生する」を選んだときに使います。"
             }
@@ -290,7 +291,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
               legend="文字の大きさ"
               name="codeSize"
               options={codeSizeOptions}
-              value={settings.codeSize}
+              value={settings?.codeSize}
               onChange={(value) => {
                 updateSettings({ codeSize: value })
                 announce("文字の大きさを保存しました")
@@ -302,7 +303,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
             id="code-wrap"
             label="長い行を折り返す"
             description="オフにすると、長い行は横にスクロールして読みます。"
-            checked={settings.codeWrap}
+            checked={settings?.codeWrap}
             onChange={(checked) => {
               updateSettings({ codeWrap: checked })
               announce(
@@ -321,7 +322,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
             id="track-reading"
             label="読んだ教材を記録する"
             description="記録はこのブラウザにだけ残ります。"
-            checked={settings.trackReading}
+            checked={settings?.trackReading}
             onChange={(checked) => {
               updateSettings({ trackReading: checked })
               announce(
@@ -329,8 +330,11 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
               )
             }}
           />
-          {/* 公開中の教材と一致しない古い記録だけが残っていても、消せるようにする */}
-          {settings.readLessons.length === 0 ? (
+          {/* 記録はブラウザでしか分からないため、動き出すまでは何も出さない（高さだけ確保する） */}
+          {settings === undefined ? (
+            <div aria-hidden className="h-[5.5rem]" />
+          ) : /* 公開中の教材と一致しない古い記録だけが残っていても、消せるようにする */
+          settings.readLessons.length === 0 ? (
             <p className="rounded-lg border border-dashed px-4 py-4 text-sm leading-relaxed text-muted-foreground">
               まだ読んだ教材はありません。
               <Link

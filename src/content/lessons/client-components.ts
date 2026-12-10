@@ -75,7 +75,7 @@ export const clientComponentsLesson: LessonContent = {
               items: [
                 "カウンターの state（`counter-demo.tsx`）",
                 "Process Visualizer の再生状態",
-                "Source Code のタブ切り替えと、設定ページの選択欄",
+                "Source Code のタブ切り替えと、教材を開いたことの記録",
               ],
             },
           ],
@@ -161,10 +161,10 @@ export const clientComponentsLesson: LessonContent = {
         description: "このファイル一覧をサーバーで組み立てる",
       },
       {
-        path: "src/components/settings/settings-form.tsx",
+        path: "src/components/learning/lesson-read-tracker.tsx",
         role: "Client Component",
         description:
-          "設定ページの選択欄（onChange と useTheme、localStorage を使う）",
+          "教材を開いたことを、useEffect でブラウザの localStorage に記録する",
       },
     ],
     features: [

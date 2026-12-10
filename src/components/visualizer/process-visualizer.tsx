@@ -211,6 +211,7 @@ export function ProcessVisualizer({
                 step={step}
                 index={index}
                 state={edgeState(index)}
+                settled={waitingForNext && index === shown - 1}
               />
             ))}
             {trace.live && !isPlaying ? (
