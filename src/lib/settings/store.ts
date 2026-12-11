@@ -119,7 +119,8 @@ export function syncDocumentWithStorage() {
   // 受け取っていないため、読み直して表示と部品を最新にする
   const handlePageShow = (event: PageTransitionEvent) => {
     if (!event.persisted) return
-    memorySettings = null
+    // 保存できずにこのページの中だけで持っている設定は、読み直すと消えてしまうため残す
+    if (memorySettings) return
     stale = true
     storageStatus = undefined
     applySettingsToDocument(getSettings())
@@ -197,7 +198,8 @@ export function resetSettings() {
 
 /**
  * 教材を既読として記録する。記録がオフのとき・記録済みのときは何もしない。
- * 上限を超えるときは古い記録から削り、いま開いた教材は必ず残す
+ * 上限を超えるときは最初に開いた教材の記録から削り、いま開いた教材は必ず残す。
+ * 記録済みの教材を開き直しても並び順は変えない（開くたびに保存し直さないため）
  */
 export function markLessonRead(slug: string) {
   const settings = readLatestSettings()

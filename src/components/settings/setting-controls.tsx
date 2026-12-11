@@ -61,7 +61,7 @@ interface SwitchFieldProps {
   id: string
   label: string
   description: string
-  /** ハイドレーション前など、まだ値が分からないときは undefined（オフの見た目にする） */
+  /** ハイドレーション前など、まだ値が分からないときは undefined（オンともオフとも見せず、押せない） */
   checked: boolean | undefined
   onChange: (checked: boolean) => void
 }
@@ -74,6 +74,7 @@ export function SwitchField({
   checked,
   onChange,
 }: SwitchFieldProps) {
+  const unknown = checked === undefined
   return (
     <div className="flex items-start justify-between gap-4">
       <label htmlFor={id} className="min-w-0 cursor-pointer">
@@ -88,14 +89,17 @@ export function SwitchField({
           type="checkbox"
           role="switch"
           checked={checked ?? false}
+          disabled={unknown}
           onChange={(event) => onChange(event.target.checked)}
-          className="peer absolute inset-0 z-10 cursor-pointer opacity-0"
+          className="peer absolute inset-0 z-10 cursor-pointer opacity-0 disabled:cursor-default"
         />
         <span
           aria-hidden
           className={cn(
             "absolute inset-0 rounded-full bg-input peer-checked:bg-flow peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background motion-safe:transition-colors",
             "after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow-sm peer-checked:after:translate-x-5 motion-safe:after:transition-transform",
+            // 値が分かるまでは、つまみを出さずに薄く表示する
+            unknown && "opacity-50 after:hidden",
           )}
         />
       </span>

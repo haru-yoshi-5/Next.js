@@ -86,7 +86,7 @@ export function parseSettings(raw: unknown): Settings {
               typeof slug === "string" && SLUG_PATTERN.test(slug),
           ),
         ),
-        // 記録は開いた順に並ぶため、上限を超えたら新しい方を残す
+        // 記録は初めて開いた順に並ぶため、上限を超えたら後から開いた方を残す
       ].slice(-MAX_READ_LESSONS)
     : defaultSettings.readLessons
 
