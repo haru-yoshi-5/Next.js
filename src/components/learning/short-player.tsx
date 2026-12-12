@@ -24,6 +24,8 @@ import {
 
 import { Button } from "@/components/ui/button"
 import { RuntimeBadge } from "@/components/visualizer/runtime-badge"
+import { isMotionReduced } from "@/lib/settings/schema"
+import { getSettings, subscribeSettings } from "@/lib/settings/store"
 import type { Runtime } from "@/types/lesson"
 
 const tones = {
@@ -313,18 +315,24 @@ export function ShortPlayer({
   const running = playing && canPlay
   const transition = { animated: animated && motionAllowed, playing: running }
 
+  // OS の設定と、設定ページの「動き」の両方を購読する
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
     const update = () => {
-      setMotionAllowed(!media.matches)
-      if (media.matches) {
+      const reduced = isMotionReduced(getSettings().motion, media.matches)
+      setMotionAllowed(!reduced)
+      if (reduced) {
         setPlaying(false)
         setAnimated(false)
       }
     }
     update()
     media.addEventListener("change", update)
-    return () => media.removeEventListener("change", update)
+    const unsubscribe = subscribeSettings(update)
+    return () => {
+      media.removeEventListener("change", update)
+      unsubscribe()
+    }
   }, [])
 
   useEffect(() => {

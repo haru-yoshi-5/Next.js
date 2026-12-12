@@ -1,6 +1,7 @@
 import { ArrowRightIcon } from "lucide-react"
 import Link from "next/link"
 
+import { ReadMark } from "@/components/learning/lesson-read-tracker"
 import { RuntimeBadge } from "@/components/visualizer/runtime-badge"
 import { type AvailableLesson, lessonHref } from "@/content/curriculum"
 
@@ -30,6 +31,9 @@ export function LessonCardList({ lessons }: { lessons: AvailableLesson[] }) {
                 aria-hidden
                 className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
               />
+              <span className="ml-auto">
+                <ReadMark slug={lesson.slug} />
+              </span>
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground">
               {lesson.summary}

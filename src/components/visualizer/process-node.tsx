@@ -13,8 +13,9 @@ interface ProcessNodeProps {
    */
   current?: boolean
   /**
-   * 再生が終わった後か。終わった後も到着側のノードは state="active" で強調するが、
-   * 処理はもう終わっているため、スクリーンリーダー向けの「処理中」は出さない
+   * 今の手の処理が終わっているか（再生が終わった後と、「次へ」を待っている間）。
+   * ノードは state="active" で強調したままにするが、点は点滅させず、
+   * スクリーンリーダー向けの「処理中」も出さない
    */
   finished?: boolean
   selected?: boolean
@@ -54,7 +55,10 @@ export function ProcessNode({
         <span className="ml-auto flex shrink-0 items-center">
           <span
             aria-hidden
-            className="size-2 rounded-full bg-flow motion-safe:animate-pulse"
+            className={cn(
+              "size-2 rounded-full bg-flow",
+              !finished && "motion-safe:animate-pulse",
+            )}
           />
           {finished ? null : <span className="sr-only">処理中</span>}
         </span>
