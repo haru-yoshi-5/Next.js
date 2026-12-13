@@ -6,6 +6,7 @@ import { AiUnavailableNotice } from "@/components/ai/ai-unavailable-notice"
 import { Explanation } from "@/components/learning/explanation"
 import { InsideThisPage } from "@/components/learning/inside-this-page"
 import { LessonHeader } from "@/components/learning/lesson-header"
+import { MarkLessonRead } from "@/components/learning/lesson-read-tracker"
 import {
   buildLessonToc,
   lessonSections,
@@ -41,6 +42,7 @@ export function LessonPage({ lesson, demo, short }: LessonPageProps) {
     // 本文の列は最大で広い幅（--container-wide）、目次の列は 13rem。2列をまとめて中央に寄せる
     <div className="grid grid-cols-[minmax(0,var(--container-wide))] justify-center gap-x-10 px-4 py-8 lg:px-8 lg:py-10 xl:grid-cols-[minmax(0,var(--container-wide))_13rem]">
       <article className="flex min-w-0 flex-col gap-14">
+        <MarkLessonRead slug={lesson.slug} />
         <div className="flex flex-col gap-4">
           <LessonHeader lesson={lesson} meta={current} />
           <aside

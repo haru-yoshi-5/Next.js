@@ -48,9 +48,10 @@ export function CodeBlock({
       <pre
         tabIndex={0}
         aria-label={`${source.fileName} のソースコード`}
-        className="max-h-[32rem] overflow-auto bg-code py-3 font-mono text-[0.8rem] leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        // 文字の大きさ（--code-font-size）と折り返し（code-wrap）は設定ページで変えられる
+        className="max-h-[32rem] overflow-auto bg-code py-3 font-mono text-(length:--code-font-size) leading-[1.875] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset code-wrap:whitespace-pre-wrap"
       >
-        <code className="grid min-w-max">
+        <code className="grid min-w-max code-wrap:min-w-0">
           {source.lines.map((line, lineIndex) => {
             const lineNumber = lineIndex + firstLine
             const highlighted = highlightedLines.includes(lineNumber)
@@ -68,7 +69,7 @@ export function CodeBlock({
                 >
                   {lineNumber}
                 </span>
-                <span>
+                <span className="code-wrap:min-w-0 code-wrap:wrap-anywhere">
                   {line.map((token, tokenIndex) => (
                     <span
                       key={tokenIndex}

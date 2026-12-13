@@ -38,7 +38,8 @@ const nodes: HeroFlowNode[] = [
 /**
  * トップページの簡易フロー図。強調表示は CSS アニメーションだけで描画し、
  * JavaScript は一時停止ボタン（HeroFlowPauseToggle）にだけ使う。
- * prefers-reduced-motion が有効な環境ではアニメーションしない。
+ * 設定ページの「動き」で減らすを選んだとき、または「端末に合わせる」で OS の
+ * prefers-reduced-motion が有効なときはアニメーションしない（motion-safe variant で判定）。
  */
 export function HeroFlow() {
   return (

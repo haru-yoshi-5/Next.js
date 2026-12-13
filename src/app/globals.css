@@ -4,6 +4,32 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* 設定ページの「動き」を Tailwind の motion-safe / motion-reduce に反映する。
+   <html data-motion="reduce|normal">（lib/settings）があれば OS の設定より優先し、なければ OS の設定に従う */
+@custom-variant motion-safe {
+  &:where([data-motion="normal"], [data-motion="normal"] *) {
+    @slot;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(:where([data-motion="reduce"], [data-motion="reduce"] *)) {
+      @slot;
+    }
+  }
+}
+@custom-variant motion-reduce {
+  &:where([data-motion="reduce"], [data-motion="reduce"] *) {
+    @slot;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:not(:where([data-motion="normal"], [data-motion="normal"] *)) {
+      @slot;
+    }
+  }
+}
+
+/* 設定ページの「長い行を折り返す」（<html data-code-wrap="on">） */
+@custom-variant code-wrap (&:where([data-code-wrap="on"] *));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -100,6 +126,16 @@
   --flow: oklch(0.52 0.16 258);
   --flow-muted: oklch(0.955 0.025 258);
   --code: oklch(0.985 0 0);
+  /* Source Code 欄の文字の大きさ。設定ページで変えられる（<html data-code-size>） */
+  --code-font-size: 0.8rem;
+}
+
+:root[data-code-size="sm"] {
+  --code-font-size: 0.75rem;
+}
+
+:root[data-code-size="lg"] {
+  --code-font-size: 0.9375rem;
 }
 
 .dark {

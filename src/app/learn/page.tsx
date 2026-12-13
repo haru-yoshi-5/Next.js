@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { ReadMark } from "@/components/learning/lesson-read-tracker"
 import { RuntimeBadge } from "@/components/visualizer/runtime-badge"
 import { curriculum, lessonHref } from "@/content/curriculum"
 
@@ -40,12 +41,15 @@ export default function LearnIndexPage() {
                 >
                   {lesson.status === "available" ? (
                     <div className="flex flex-col gap-1">
-                      <Link
-                        href={lessonHref(lesson.slug)}
-                        className="w-fit rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        {lesson.title}
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <Link
+                          href={lessonHref(lesson.slug)}
+                          className="w-fit rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {lesson.title}
+                        </Link>
+                        <ReadMark slug={lesson.slug} />
+                      </div>
                       <p className="text-sm text-muted-foreground">
                         {lesson.summary}
                       </p>

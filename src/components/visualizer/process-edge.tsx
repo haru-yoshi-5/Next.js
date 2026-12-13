@@ -17,6 +17,8 @@ interface ProcessEdgeProps {
   step: FlowStep
   index: number
   state: ProcessEdgeState
+  /** 今のステップだが処理は終わっていて、「次へ」を待っている（読み込み中の表示にしない） */
+  settled?: boolean
 }
 
 function formatDuration(ms: number) {
@@ -24,7 +26,12 @@ function formatDuration(ms: number) {
 }
 
 /** ノード間の処理1件（from → to）を表す行 */
-export function ProcessEdge({ step, index, state }: ProcessEdgeProps) {
+export function ProcessEdge({
+  step,
+  index,
+  state,
+  settled = false,
+}: ProcessEdgeProps) {
   const from = flowNodes[step.from]
   const to = flowNodes[step.to]
   const crossesNetwork = from.runtime !== to.runtime
@@ -41,7 +48,7 @@ export function ProcessEdge({ step, index, state }: ProcessEdgeProps) {
       )}
     >
       <span className="flex h-5 items-center justify-center">
-        <StepIcon state={state} isError={isError} />
+        <StepIcon state={state} isError={isError} settled={settled} />
       </span>
 
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -85,9 +92,11 @@ export function ProcessEdge({ step, index, state }: ProcessEdgeProps) {
 function StepIcon({
   state,
   isError,
+  settled,
 }: {
   state: ProcessEdgeState
   isError: boolean
+  settled: boolean
 }) {
   if (state === "pending") {
     return (
@@ -96,6 +105,9 @@ function StepIcon({
   }
   if (isError) {
     return <XIcon aria-hidden className="size-4 text-destructive" />
+  }
+  if (state === "active" && settled) {
+    return <CheckIcon aria-hidden className="size-4 text-flow" />
   }
   if (state === "active") {
     return (
