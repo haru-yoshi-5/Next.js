@@ -183,7 +183,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
             ? "設定はこのブラウザの中にだけ保存されます。ほかの端末やブラウザには引き継がれず、サーバーにも送りません。"
             : storageStatus === "full"
               ? "ブラウザの保存領域がいっぱいのため、設定を保存できませんでした。変更は、このページを開いている間だけ有効です。"
-              : "このブラウザでは設定を保存できません（シークレットウィンドウなど）。変更は、このページを開いている間だけ有効です。"}
+              : "このブラウザでは設定を保存できません（サイトデータの保存がブロックされている場合など）。変更は、このページを開いている間だけ有効です。"}
         </p>
 
         <SettingsSection
@@ -191,7 +191,8 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
           title="表示"
           description="画面の明るさを選びます。"
         >
-          <fieldset className="min-w-0">
+          {/* テーマが分かるまでは押せないようにする（ハイドレーション前に押しても保存されないため） */}
+          <fieldset disabled={!mounted} className="min-w-0 disabled:opacity-50">
             <legend className="mb-2.5 text-sm font-medium">テーマ</legend>
             <div className="grid gap-2.5 min-[420px]:grid-cols-3">
               {themeOptions.map((option) => (
@@ -205,7 +206,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
                       setTheme(option.value)
                       announce(`テーマを「${option.label}」にしました`, false)
                     }}
-                    className="peer absolute inset-0 cursor-pointer opacity-0"
+                    className="peer absolute inset-0 cursor-pointer opacity-0 disabled:cursor-default"
                   />
                   <span className="flex h-full items-center gap-3 rounded-xl border p-2.5 peer-checked:border-flow peer-checked:shadow-[0_0_0_3px] peer-checked:shadow-flow/20 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background hover:border-foreground/30 min-[420px]:flex-col min-[420px]:items-stretch">
                     <ThemePreview theme={option.value} />
