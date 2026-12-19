@@ -180,7 +180,7 @@ export function ProcessVisualizer({
             // 自動再生中に disabled にすると、押したキーボードの利用者のフォーカスが外れてしまうため、
             // 押せないことは aria-disabled で伝えるだけにする
             aria-disabled={(isPlaying && !stepMode) || undefined}
-            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+            className="aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:active:translate-y-0"
             onClick={() => {
               if (isPlaying && !stepMode) return
               setPlayback((prev) => ({ ...prev, shown: 0 }))
@@ -195,7 +195,7 @@ export function ProcessVisualizer({
               // disabled にすると、押していたキーボードの利用者のフォーカスが外れてしまう
               // （ストリームが終わった瞬間など）。押せないときは aria-disabled で伝えるだけにする
               aria-disabled={!waitingForNext || undefined}
-              className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+              className="aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:active:translate-y-0"
               onClick={(event) => {
                 if (!waitingForNext) return
                 // 最後の手まで進んだら、次の操作である「最初から」へフォーカスを移す
