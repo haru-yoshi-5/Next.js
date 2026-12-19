@@ -284,7 +284,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
             name="speed"
             options={speedOptions}
             value={settings?.speed}
-            disabled={settings !== undefined && settings.playback !== "auto"}
+            disabled={settings?.playback !== "auto"}
             onChange={(value) => {
               updateSettings({ speed: value })
               announce("自動再生の速さを保存しました")
