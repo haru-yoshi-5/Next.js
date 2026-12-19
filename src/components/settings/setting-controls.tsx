@@ -28,8 +28,12 @@ export function SegmentedField<T extends string>({
   disabled = false,
   hint,
 }: SegmentedFieldProps<T>) {
+  // 値が分かるまでは押せないようにする（ハイドレーション前に押しても保存されないため）
   return (
-    <fieldset disabled={disabled} className="min-w-0 disabled:opacity-50">
+    <fieldset
+      disabled={disabled || value === undefined}
+      className="min-w-0 disabled:opacity-50"
+    >
       <legend className="mb-2.5 text-sm font-medium">{legend}</legend>
       <div className="flex w-full flex-wrap gap-0.5 rounded-lg border bg-muted/50 p-0.5 sm:inline-flex sm:w-auto">
         {options.map((option) => (
@@ -98,6 +102,8 @@ export function SwitchField({
           className={cn(
             "absolute inset-0 rounded-full bg-input peer-checked:bg-flow peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background motion-safe:transition-colors",
             "after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow-sm peer-checked:after:translate-x-5 motion-safe:after:transition-transform",
+            // ダークの --flow は明るい青で、白いつまみとの差が小さいため、オンのときは暗いつまみにする
+            "dark:peer-checked:after:bg-background",
             // 値が分かるまでは、つまみを出さずに薄く表示する
             unknown && "opacity-50 after:hidden",
           )}
