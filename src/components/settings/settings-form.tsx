@@ -208,7 +208,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
                     }}
                     className="peer absolute inset-0 cursor-pointer opacity-0 disabled:cursor-default"
                   />
-                  <span className="flex h-full items-center gap-3 rounded-xl border p-2.5 peer-checked:border-flow peer-checked:shadow-[0_0_0_3px] peer-checked:shadow-flow/20 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background hover:border-foreground/30 min-[420px]:flex-col min-[420px]:items-stretch">
+                  <span className="flex h-full items-center gap-3 rounded-xl border p-2.5 peer-checked:border-flow peer-checked:shadow-[0_0_0_3px] peer-checked:shadow-flow/20 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-[:enabled:not(:checked):hover]:border-foreground/30 min-[420px]:flex-col min-[420px]:items-stretch">
                     <ThemePreview theme={option.value} />
                     <span className="flex min-w-0 flex-1 items-start justify-between gap-2 px-0.5">
                       <span className="min-w-0">
