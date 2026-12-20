@@ -191,8 +191,9 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
           title="表示"
           description="画面の明るさを選びます。"
         >
-          {/* テーマが分かるまでは押せないようにする（ハイドレーション前に押しても保存されないため） */}
-          <fieldset disabled={!mounted} className="min-w-0 disabled:opacity-50">
+          {/* テーマが分かるまでは押せないようにする（ハイドレーション前に押しても保存されないため）。
+              読み込むたびにちらつかないよう、見た目は薄くしない */}
+          <fieldset disabled={!mounted} className="min-w-0">
             <legend className="mb-2.5 text-sm font-medium">テーマ</legend>
             <div className="grid gap-2.5 min-[420px]:grid-cols-3">
               {themeOptions.map((option) => (
@@ -206,7 +207,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
                       setTheme(option.value)
                       announce(`テーマを「${option.label}」にしました`, false)
                     }}
-                    className="peer absolute inset-0 cursor-pointer opacity-0 disabled:cursor-default"
+                    className="peer absolute inset-0 z-10 cursor-pointer opacity-0 disabled:cursor-default"
                   />
                   <span className="flex h-full items-center gap-3 rounded-xl border p-2.5 peer-checked:border-flow peer-checked:shadow-[0_0_0_3px] peer-checked:shadow-flow/20 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-[:enabled:not(:checked):hover]:border-foreground/30 min-[420px]:flex-col min-[420px]:items-stretch">
                     <ThemePreview theme={option.value} />
@@ -284,7 +285,8 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
             name="speed"
             options={speedOptions}
             value={settings?.speed}
-            disabled={settings?.playback !== "auto"}
+            // 読み込み中は SegmentedField が押せなくする。ここでは「自動以外」と分かったときだけ薄く見せる
+            disabled={settings !== undefined && settings.playback !== "auto"}
             onChange={(value) => {
               updateSettings({ speed: value })
               announce("自動再生の速さを保存しました")
