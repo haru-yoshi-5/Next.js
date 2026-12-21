@@ -82,7 +82,11 @@ export function SwitchField({
   const unknown = checked === undefined
   return (
     <div className="flex items-start justify-between gap-4">
-      <label htmlFor={id} className="min-w-0 cursor-pointer">
+      <label
+        htmlFor={id}
+        // 値が分かるまではスイッチを押せないため、押せそうなカーソルを出さない
+        className={cn("min-w-0", unknown ? "cursor-default" : "cursor-pointer")}
+      >
         <span className="block text-sm font-medium">{label}</span>
         <span className="block text-xs leading-relaxed text-muted-foreground">
           {description}

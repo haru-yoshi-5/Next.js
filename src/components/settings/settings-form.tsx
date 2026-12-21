@@ -79,6 +79,9 @@ const speedOptions: Option<PlaybackSpeed>[] = [
   { value: "fast", label: "速い" },
 ]
 
+const speedHintAuto =
+  "画面の動きを目で追いやすい速さを選びます。表示される処理時間は実測値のままです。"
+
 const codeSizeOptions: Option<CodeSize>[] = [
   { value: "sm", label: "小" },
   { value: "md", label: "標準" },
@@ -292,9 +295,16 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
               announce("自動再生の速さを保存しました")
             }}
             hint={
-              settings?.playback !== "step"
-                ? "画面の動きを目で追いやすい速さを選びます。表示される処理時間は実測値のままです。"
-                : "「自動で再生する」を選んだときに使います。"
+              settings === undefined ? (
+                // 再生のしかたが分かるまでは文を見せない。読み込み後に下の欄がずれないよう、場所だけ取っておく
+                <span aria-hidden className="invisible">
+                  {speedHintAuto}
+                </span>
+              ) : settings.playback !== "step" ? (
+                speedHintAuto
+              ) : (
+                "「自動で再生する」を選んだときに使います。"
+              )
             }
           />
         </SettingsSection>
