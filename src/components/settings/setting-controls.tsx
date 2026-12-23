@@ -28,8 +28,13 @@ export function SegmentedField<T extends string>({
   disabled = false,
   hint,
 }: SegmentedFieldProps<T>) {
+  // 値が分かるまでは押せないようにする（ハイドレーション前に押しても保存されないため）。
+  // 読み込むたびにちらつかないよう、薄く見せるのは本当に使えないとき（disabled）だけにする
   return (
-    <fieldset disabled={disabled} className="min-w-0 disabled:opacity-50">
+    <fieldset
+      disabled={disabled || value === undefined}
+      className={cn("min-w-0", disabled && "opacity-50")}
+    >
       <legend className="mb-2.5 text-sm font-medium">{legend}</legend>
       <div className="flex w-full flex-wrap gap-0.5 rounded-lg border bg-muted/50 p-0.5 sm:inline-flex sm:w-auto">
         {options.map((option) => (
@@ -77,7 +82,11 @@ export function SwitchField({
   const unknown = checked === undefined
   return (
     <div className="flex items-start justify-between gap-4">
-      <label htmlFor={id} className="min-w-0 cursor-pointer">
+      <label
+        htmlFor={id}
+        // 値が分かるまではスイッチを押せないため、押せそうなカーソルを出さない
+        className={cn("min-w-0", unknown ? "cursor-default" : "cursor-pointer")}
+      >
         <span className="block text-sm font-medium">{label}</span>
         <span className="block text-xs leading-relaxed text-muted-foreground">
           {description}
@@ -98,8 +107,10 @@ export function SwitchField({
           className={cn(
             "absolute inset-0 rounded-full bg-input peer-checked:bg-flow peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background motion-safe:transition-colors",
             "after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow-sm peer-checked:after:translate-x-5 motion-safe:after:transition-transform",
-            // 値が分かるまでは、つまみを出さずに薄く表示する
-            unknown && "opacity-50 after:hidden",
+            // ダークの --flow は明るい青で、白いつまみとの差が小さいため、オンのときは暗いつまみにする
+            "dark:peer-checked:after:bg-background",
+            // 値が分かるまでは、つまみを出さない（読み込むたびにちらつかないよう、薄くはしない）
+            unknown && "after:hidden",
           )}
         />
       </span>

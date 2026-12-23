@@ -79,6 +79,10 @@ const speedOptions: Option<PlaybackSpeed>[] = [
   { value: "fast", label: "速い" },
 ]
 
+const speedHintAuto =
+  "画面の動きを目で追いやすい速さを選びます。表示される処理時間は実測値のままです。"
+const speedHintStep = "「自動で再生する」を選んだときに使います。"
+
 const codeSizeOptions: Option<CodeSize>[] = [
   { value: "sm", label: "小" },
   { value: "md", label: "標準" },
@@ -183,7 +187,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
             ? "設定はこのブラウザの中にだけ保存されます。ほかの端末やブラウザには引き継がれず、サーバーにも送りません。"
             : storageStatus === "full"
               ? "ブラウザの保存領域がいっぱいのため、設定を保存できませんでした。変更は、このページを開いている間だけ有効です。"
-              : "このブラウザでは設定を保存できません（シークレットウィンドウなど）。変更は、このページを開いている間だけ有効です。"}
+              : "このブラウザでは設定を保存できません（サイトデータの保存がブロックされている場合など）。変更は、このページを開いている間だけ有効です。"}
         </p>
 
         <SettingsSection
@@ -191,7 +195,9 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
           title="表示"
           description="画面の明るさを選びます。"
         >
-          <fieldset className="min-w-0">
+          {/* テーマが分かるまでは押せないようにする（ハイドレーション前に押しても保存されないため）。
+              読み込むたびにちらつかないよう、見た目は薄くしない */}
+          <fieldset disabled={!mounted} className="min-w-0">
             <legend className="mb-2.5 text-sm font-medium">テーマ</legend>
             <div className="grid gap-2.5 min-[420px]:grid-cols-3">
               {themeOptions.map((option) => (
@@ -205,9 +211,9 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
                       setTheme(option.value)
                       announce(`テーマを「${option.label}」にしました`, false)
                     }}
-                    className="peer absolute inset-0 cursor-pointer opacity-0"
+                    className="peer absolute inset-0 z-10 cursor-pointer opacity-0 disabled:cursor-default"
                   />
-                  <span className="flex h-full items-center gap-3 rounded-xl border p-2.5 peer-checked:border-flow peer-checked:shadow-[0_0_0_3px] peer-checked:shadow-flow/20 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background hover:border-foreground/30 min-[420px]:flex-col min-[420px]:items-stretch">
+                  <span className="flex h-full items-center gap-3 rounded-xl border p-2.5 peer-checked:border-flow peer-checked:shadow-[0_0_0_3px] peer-checked:shadow-flow/20 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-[:enabled:not(:checked)]:peer-hover:border-foreground/30 min-[420px]:flex-col min-[420px]:items-stretch">
                     <ThemePreview theme={option.value} />
                     <span className="flex min-w-0 flex-1 items-start justify-between gap-2 px-0.5">
                       <span className="min-w-0">
@@ -283,15 +289,28 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
             name="speed"
             options={speedOptions}
             value={settings?.speed}
+            // 読み込み中は SegmentedField が押せなくする。ここでは「自動以外」と分かったときだけ薄く見せる
             disabled={settings !== undefined && settings.playback !== "auto"}
             onChange={(value) => {
               updateSettings({ speed: value })
               announce("自動再生の速さを保存しました")
             }}
             hint={
-              settings?.playback !== "step"
-                ? "画面の動きを目で追いやすい速さを選びます。表示される処理時間は実測値のままです。"
-                : "「自動で再生する」を選んだときに使います。"
+              // 2つの文を同じ場所に重ね、当てはまるほうだけを見せる。高さはいつも長いほうに合うので、
+              // 読み込み中（どちらも見せない）から読み込み後に替わっても、下の欄がずれない
+              <span className="grid">
+                {[
+                  { text: speedHintAuto, shown: settings?.playback === "auto" },
+                  { text: speedHintStep, shown: settings?.playback === "step" },
+                ].map(({ text, shown }) => (
+                  <span
+                    key={text}
+                    className={cn("[grid-area:1/1]", !shown && "invisible")}
+                  >
+                    {text}
+                  </span>
+                ))}
+              </span>
             }
           />
         </SettingsSection>

@@ -28,7 +28,7 @@ let memorySettings: Settings | null = null
 /**
  * 設定を保存できるか。
  * - ok: 保存できる（まだ保存していないときも、読めるなら保存できるとみなす）
- * - unavailable: localStorage を使えない（シークレットウィンドウや、サイトデータのブロックなど）
+ * - unavailable: localStorage を使えない（サイトデータの保存がブロックされている場合など）
  * - full: 保存領域がいっぱいで書けなかった
  */
 export type StorageStatus = "ok" | "unavailable" | "full"
