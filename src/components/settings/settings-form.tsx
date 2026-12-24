@@ -33,6 +33,7 @@ import type {
 import {
   getStorageStatus,
   resetSettings,
+  type StorageStatus,
   updateSettings,
 } from "@/lib/settings/store"
 import { cn } from "@/lib/utils"
@@ -83,6 +84,14 @@ const speedHintAuto =
   "画面の動きを目で追いやすい速さを選びます。表示される処理時間は実測値のままです。"
 const speedHintStep = "「自動で再生する」を選んだときに使います。"
 
+/** 設定ページの冒頭に出す、保存のされ方の案内 */
+const storageMessages: Record<StorageStatus, string> = {
+  ok: "設定はこのブラウザの中にだけ保存されます。ほかの端末やブラウザには引き継がれず、サーバーにも送りません。",
+  full: "ブラウザの保存領域がいっぱいのため、設定を保存できませんでした。変更は、このページを開いている間だけ有効です。",
+  unavailable:
+    "このブラウザでは設定を保存できません（サイトデータの保存がブロックされている場合など）。変更は、このページを開いている間だけ有効です。",
+}
+
 const codeSizeOptions: Option<CodeSize>[] = [
   { value: "sm", label: "小" },
   { value: "md", label: "標準" },
@@ -123,6 +132,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
   const [confirmingReset, setConfirmingReset] = useState(false)
   const resetButton = useRef<HTMLButtonElement>(null)
   const cancelButton = useRef<HTMLButtonElement>(null)
+  const emptyProgress = useRef<HTMLParagraphElement>(null)
 
   /**
    * 保存したことを知らせる。テーマは next-themes が別のキーに保存するため、
@@ -139,6 +149,12 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
     setMessage({ id: messageCount.current, text: `${text}${suffix}` })
     window.clearTimeout(messageTimer.current)
     messageTimer.current = window.setTimeout(() => setMessage(null), 2400)
+  }
+
+  /** リセットの確認欄を閉じ、フォーカスを「初期値に戻す」ボタンへ戻す */
+  function closeResetConfirm() {
+    setConfirmingReset(false)
+    focusAfterRender(resetButton)
   }
 
   const readCount = lessons.filter((lesson) =>
@@ -183,11 +199,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
               className="mt-1 size-4 shrink-0 text-client"
             />
           )}
-          {storageStatus === "ok"
-            ? "設定はこのブラウザの中にだけ保存されます。ほかの端末やブラウザには引き継がれず、サーバーにも送りません。"
-            : storageStatus === "full"
-              ? "ブラウザの保存領域がいっぱいのため、設定を保存できませんでした。変更は、このページを開いている間だけ有効です。"
-              : "このブラウザでは設定を保存できません（サイトデータの保存がブロックされている場合など）。変更は、このページを開いている間だけ有効です。"}
+          {storageMessages[storageStatus]}
         </p>
 
         <SettingsSection
@@ -200,47 +212,50 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
           <fieldset disabled={!mounted} className="min-w-0">
             <legend className="mb-2.5 text-sm font-medium">テーマ</legend>
             <div className="grid gap-2.5 min-[420px]:grid-cols-3">
-              {themeOptions.map((option) => (
-                <label key={option.value} className="relative block">
-                  <input
-                    type="radio"
-                    name="theme"
-                    value={option.value}
-                    checked={mounted && theme === option.value}
-                    onChange={() => {
-                      setTheme(option.value)
-                      announce(`テーマを「${option.label}」にしました`, false)
-                    }}
-                    className="peer absolute inset-0 z-10 cursor-pointer opacity-0 disabled:cursor-default"
-                  />
-                  <span className="flex h-full items-center gap-3 rounded-xl border p-2.5 peer-checked:border-flow peer-checked:shadow-[0_0_0_3px] peer-checked:shadow-flow/20 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-[:enabled:not(:checked)]:peer-hover:border-foreground/30 min-[420px]:flex-col min-[420px]:items-stretch">
-                    <ThemePreview theme={option.value} />
-                    <span className="flex min-w-0 flex-1 items-start justify-between gap-2 px-0.5">
-                      <span className="min-w-0">
-                        <span className="block text-sm font-medium">
-                          {option.label}
+              {themeOptions.map((option) => {
+                const selected = mounted && theme === option.value
+                return (
+                  <label key={option.value} className="relative block">
+                    <input
+                      type="radio"
+                      name="theme"
+                      value={option.value}
+                      checked={selected}
+                      onChange={() => {
+                        setTheme(option.value)
+                        announce(`テーマを「${option.label}」にしました`, false)
+                      }}
+                      className="peer absolute inset-0 z-10 cursor-pointer opacity-0 disabled:cursor-default"
+                    />
+                    <span className="flex h-full items-center gap-3 rounded-xl border p-2.5 peer-checked:border-flow peer-checked:shadow-[0_0_0_3px] peer-checked:shadow-flow/20 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-[:enabled:not(:checked)]:peer-hover:border-foreground/30 min-[420px]:flex-col min-[420px]:items-stretch">
+                      <ThemePreview theme={option.value} />
+                      <span className="flex min-w-0 flex-1 items-start justify-between gap-2 px-0.5">
+                        <span className="min-w-0">
+                          <span className="block text-sm font-medium">
+                            {option.label}
+                          </span>
+                          <span className="block text-xs text-muted-foreground">
+                            {option.description}
+                          </span>
                         </span>
-                        <span className="block text-xs text-muted-foreground">
-                          {option.description}
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border",
+                            selected
+                              ? "border-flow bg-flow text-background"
+                              : "border-input",
+                          )}
+                        >
+                          {selected ? (
+                            <CheckIcon className="size-3" strokeWidth={3} />
+                          ) : null}
                         </span>
-                      </span>
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border",
-                          mounted && theme === option.value
-                            ? "border-flow bg-flow text-background"
-                            : "border-input",
-                        )}
-                      >
-                        {mounted && theme === option.value ? (
-                          <CheckIcon className="size-3" strokeWidth={3} />
-                        ) : null}
                       </span>
                     </span>
-                  </span>
-                </label>
-              ))}
+                  </label>
+                )
+              })}
             </div>
             <p className="mt-2.5 min-h-5 text-xs text-muted-foreground">
               {mounted && theme === "system" && resolvedTheme
@@ -369,7 +384,12 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
             <div aria-hidden className="h-[5.5rem]" />
           ) : /* 公開中の教材と一致しない古い記録だけが残っていても、消せるようにする */
           settings.readLessons.length === 0 ? (
-            <p className="rounded-lg border border-dashed px-4 py-4 text-sm leading-relaxed text-muted-foreground">
+            <p
+              ref={emptyProgress}
+              // 「記録だけを消す」で置き換わったとき、フォーカスの行き先にする
+              tabIndex={-1}
+              className="rounded-lg border border-dashed px-4 py-4 text-sm leading-relaxed text-muted-foreground outline-none"
+            >
               {settings.trackReading ? (
                 <>
                   まだ読んだ教材はありません。
@@ -410,6 +430,8 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
                   onClick={() => {
                     updateSettings({ readLessons: [] })
                     announce("学習の記録を消しました")
+                    // このボタンは消えるため、置き換わった案内へフォーカスを移す
+                    focusAfterRender(emptyProgress)
                   }}
                 >
                   記録だけを消す
@@ -441,8 +463,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
                 onKeyDown={(event) => {
                   if (event.key !== "Escape") return
                   event.preventDefault()
-                  setConfirmingReset(false)
-                  focusAfterRender(resetButton)
+                  closeResetConfirm()
                 }}
               >
                 <p id="reset-confirm-question" className="mb-3 text-sm">
@@ -454,9 +475,8 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
                     onClick={() => {
                       resetSettings()
                       setTheme("system")
-                      setConfirmingReset(false)
                       announce("初期値に戻しました")
-                      focusAfterRender(resetButton)
+                      closeResetConfirm()
                     }}
                   >
                     初期値に戻す
@@ -464,10 +484,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
                   <Button
                     ref={cancelButton}
                     variant="outline"
-                    onClick={() => {
-                      setConfirmingReset(false)
-                      focusAfterRender(resetButton)
-                    }}
+                    onClick={closeResetConfirm}
                   >
                     やめる
                   </Button>
@@ -514,7 +531,7 @@ export function SettingsForm({ lessons }: SettingsFormProps) {
 }
 
 /** 表示が切り替わった後（次の描画）でフォーカスを移す */
-function focusAfterRender(target: RefObject<HTMLButtonElement | null>) {
+function focusAfterRender(target: RefObject<HTMLElement | null>) {
   window.requestAnimationFrame(() => target.current?.focus())
 }
 
