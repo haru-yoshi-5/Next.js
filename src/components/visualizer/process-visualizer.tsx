@@ -38,6 +38,13 @@ interface Playback {
 }
 
 /**
+ * disabled の代わりに aria-disabled で押せないことを伝えるボタンの見た目。
+ * Button の disabled: 用の指定と同じく薄くし、マウスにもキーボードの押下にも反応させない
+ */
+const ariaDisabledButtonClass =
+  "aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:active:translate-y-0"
+
+/**
  * 操作によって発生した処理（FlowTrace）を、ステップごとに順番に再生して見せる。
  *
  * ステップの間隔は「人が目で追える速さ」にするための演出で、実際の処理時間は
@@ -71,9 +78,10 @@ export function ProcessVisualizer({
   const isCurrent = trace !== null && playback.traceId === trace.id
   const shown = isCurrent ? Math.min(playback.shown, stepCount) : 0
   const isPlaying = isCurrent && shown < stepCount
-  // 1手ずつ進めるときも、最初の1手は自動で見せ、2手目からは「次へ」を待つ
-  // 「次へ」を待つのは、まだ見ていない手が残っているときだけ
+  // 1手ずつ進めるときも最初の1手は自動で見せる。「次へ」を待つのは2手目以降で、まだ見ていない手が残っている間だけ
   const waitingForNext = stepMode && shown > 0 && isPlaying
+  // 自動再生中は「再生」を押せない（1手ずつ進めるときは、途中でも最初からやり直せる）
+  const restartBlocked = isPlaying && !stepMode
 
   // 再生はタイマー（外部システム）との同期なので Effect を使う
   useEffect(() => {
@@ -176,13 +184,12 @@ export function ProcessVisualizer({
             variant="outline"
             size="sm"
             disabled={!trace}
-            // 1手ずつ進めるときは、途中でも最初からやり直せるようにする。
             // 自動再生中に disabled にすると、押したキーボードの利用者のフォーカスが外れてしまうため、
             // 押せないことは aria-disabled で伝えるだけにする
-            aria-disabled={(isPlaying && !stepMode) || undefined}
-            className="aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:active:translate-y-0"
+            aria-disabled={restartBlocked || undefined}
+            className={ariaDisabledButtonClass}
             onClick={() => {
-              if (isPlaying && !stepMode) return
+              if (restartBlocked) return
               setPlayback((prev) => ({ ...prev, shown: 0 }))
             }}
           >
@@ -195,7 +202,7 @@ export function ProcessVisualizer({
               // disabled にすると、押していたキーボードの利用者のフォーカスが外れてしまう
               // （ストリームが終わった瞬間など）。押せないときは aria-disabled で伝えるだけにする
               aria-disabled={!waitingForNext || undefined}
-              className="aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:active:translate-y-0"
+              className={ariaDisabledButtonClass}
               onClick={(event) => {
                 if (!waitingForNext) return
                 // 最後の手まで進んだら、次の操作である「最初から」へフォーカスを移す
